@@ -14,7 +14,6 @@ init() { //9284135d
 	clientfield::register("world", "timer_hours", 1, 8, "int", &set_hours, 0, 0);
 	clientfield::register("world", "timer_minutes", 1, 8, "int", &set_minutes, 0, 0);
 	clientfield::register("world", "timer_seconds", 1, 8, "int", &set_seconds, 0, 0);
-	level flag::wait_till("all_players_spawned");
 	callback::on_spawned(&player_connect);
 }
 

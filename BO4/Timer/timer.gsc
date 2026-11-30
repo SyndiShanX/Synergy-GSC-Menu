@@ -14,11 +14,11 @@ init() { //9284135d
 	clientfield::register("world", "timer_hours", 1, 8, "int");
 	clientfield::register("world", "timer_minutes", 1, 8, "int");
 	clientfield::register("world", "timer_seconds", 1, 8, "int");
-	level flag::wait_till("all_players_spawned");
 	callback::on_spawned(&player_connect);
 }
 
 player_connect() { //1f26b6eb
+	level flag::wait_till("all_players_spawned");
 	level flag::wait_till("initial_blackscreen_passed");
 
 	if(self isHost()) {
