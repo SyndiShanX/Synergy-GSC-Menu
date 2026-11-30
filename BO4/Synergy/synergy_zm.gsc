@@ -278,6 +278,29 @@ load_weapons(weapon_category) { //adb7e2c7
 	}
 }
 
+weapon_hash_to_id(weapon) { //15254ed5
+	attachments = get_equipped_attachments(weapon);
+
+	attachment_string = "";
+	foreach(attachment in attachments) {
+		attachment_string = attachment_string + "+" + attachment;
+	}
+
+	weapon_hash = "" + getWeaponName(weapon);
+	if(isSubStr(weapon_hash, "+")) {
+		weapon_hash = "" + strTok(weapon_hash, "+")[0];
+	}
+
+	weapon_name = "";
+	for(i = 0; i < level.syn["weapons"]["hashes"][0].size; i++) {
+		if(level.syn["weapons"]["hashes"][0][i] == weapon_hash) {
+			weapon_name = "" + level.syn["weapons"]["hashes"][1][i] + attachment_string;
+		}
+	}
+
+	return weapon_name;
+}
+
 has_weapon(weapon) { //ada8fe01
 	foreach(equipped_weapon in self getWeaponsListPrimaries()) {
 		if(equipped_weapon.rootWeapon == weapon.rootWeapon) {
