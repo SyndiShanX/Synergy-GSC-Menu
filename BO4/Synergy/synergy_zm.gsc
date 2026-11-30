@@ -2093,7 +2093,7 @@ damage_points(event, mod, hit_location, zombie_team, damage_weapon) { // Enhance
 
 death_points(event, mod, hit_location, zombie_team, damage_weapon) { // Enhancement Mod - 51603a63
 	points = 50;
-	if(mod == "MOD_MELEE" && (!isDefined(damage_weapon) || (!damage_weapon.isRiotShield && !zm_loadout::is_hero_weapon(damage_weapon)))) {
+	if(mod == "MOD_MELEE" && (!isDefined(damage_weapon) || (!damage_weapon.isRiotShield && !is_hero_weapon(damage_weapon)))) {
 		scoreevents::processScoreEvent("melee_kill", self, undefined, damage_weapon);
 		points += 70;
 	} else if(hit_location == "head" || hit_location == "helmet" || hit_location == "neck") {
@@ -2103,6 +2103,14 @@ death_points(event, mod, hit_location, zombie_team, damage_weapon) { // Enhancem
 		scoreevents::processScoreEvent("kill", self, undefined, damage_weapon);
 	}
 	return points;
+}
+
+is_hero_weapon(weapon) { //f53fe5fc
+  if(!isDefined(weapon) || !isDefined(level.var_d5f9c1d2) || !isDefined(level.var_d5f9c1d2["hero_weapon"])) {
+    return false;
+  }
+
+  return isDefined(level.var_d5f9c1d2["hero_weapon"][weapon]);
 }
 
 spawn_normal_zombie() { //5237db24

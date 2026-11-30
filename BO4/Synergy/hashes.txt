@@ -156,6 +156,7 @@
 0xF386CA4E, slow_zombies
 0xF48DA8E4, freeze_zombie_death
 0xF4D0ADEA, infinite_ammo_loop
+0xF53FE5FC, is_hero_weapon
 0xF636DC3F, infinite_shield
 0xF9F0252, forge_mode_loop
 0xFB500CD3, input_manager

@@ -77,6 +77,7 @@
 0xED855E11, third_person
 0xF0D557B3, start_rainbow
 0xF26B389, create_rainbow_color
+0xF53FE5FC, is_hero_weapon
 0xFB500CD3, input_manager
 0xFDD0F5B8, skip_weapon
 0xFEC2E2AD, open_menu

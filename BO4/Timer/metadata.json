@@ -1,6 +1,6 @@
 {
     "name": "Timer",
-    "version": "2.0",
+    "version": "2.2",
     "author": "SyndiShanX",
     "data": [
         {
@@ -11,7 +11,7 @@
                 "scripts/zm_common/load.gsc"
             ]
         },
-				{
+        {
             "type": "scriptparsetree",
             "name": "scripts/timer.csc",
             "path": "timer.cscc",
