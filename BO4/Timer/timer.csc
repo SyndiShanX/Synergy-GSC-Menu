@@ -18,14 +18,18 @@ init() { //9284135d
 }
 
 player_connect(localClientNum) { //1f26b6eb
-	self load_settings();
-
-	level.timer_hours = 0;
-	level.timer_minutes = 0;
-	level.timer_seconds = 0;
-
-	shieldRegisterHudElem(#"timer", "", 0xC8C6C3, self.timer_x, self.timer_y, 0, 0, 0, 0, self.timer_scale);
-	shieldHudElemSetColor(#"timer", (self.timer_color_red, self.timer_color_green, self.timer_color_blue));
+	if(!isDefined(level.timer_started)) {
+		self load_settings();
+	
+		level.timer_hours = 0;
+		level.timer_minutes = 0;
+		level.timer_seconds = 0;
+	
+		shieldRegisterHudElem(#"timer", "", 0xC8C6C3, self.timer_x, self.timer_y, 0, 0, 0, 0, self.timer_scale);
+		shieldHudElemSetColor(#"timer", (self.timer_color_red, self.timer_color_green, self.timer_color_blue));
+		
+		level.timer_started = true;
+	}
 }
 
 load_settings(localClientNum) { //9b11a3b0

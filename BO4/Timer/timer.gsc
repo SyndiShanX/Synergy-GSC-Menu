@@ -21,22 +21,24 @@ player_connect() { //1f26b6eb
 	level flag::wait_till("all_players_spawned");
 	level flag::wait_till("initial_blackscreen_passed");
 
-	if(self isHost()) {
-		self load_settings();
-
-		if(!level.start_on_load) {
-			level flag::wait_till("gameplay_started");
+	if(!isDefined(level.timer_started)) {
+		if(self isHost()) {
+			self load_settings();
+	
+			if(!level.start_on_load) {
+				level flag::wait_till("gameplay_started");
+			}
+	
+			level.timer = 0;
+			level thread start_timer();
 		}
-
-		level.timer = 0;
-		level thread start_timer();
+	
+		while(!isDefined(level.timer)) {
+			wait 0.05;
+		}
+	
+		self thread update_timer();
 	}
-
-	while(!isDefined(level.timer)) {
-		wait 0.05;
-	}
-
-	self thread update_timer();
 }
 
 load_settings() { //9b11a3b0
@@ -57,6 +59,8 @@ load_settings() { //9b11a3b0
 
 start_timer() { //881eb500
 	level endon("game_ended");
+	
+	level.timer_started = true;
 
 	for(;;) {
 		wait 1;
