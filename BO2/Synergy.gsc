@@ -69,133 +69,140 @@ initial_variables() {
 
 	self.point_increment = 100;
 	self.round_increment = 1;
-
-	self.syn = [];
-
-	// Visions
-
-	self.syn["visions"]["mob_of_the_dead"][0] = array("zm_afterlife", "zm_audio_log", "zm_electric_cherry");
-	self.syn["visions"]["mob_of_the_dead"][1] = array("Afterlife", "Black & White", "Electric Cherry");
-
-	self.syn["visions"]["origins"][0] = array("zm_powerup_zombie_blood_visionset");
-	self.syn["visions"]["origins"][1] = array("Zombie Blood");
-
-	// Weapons
-
-	self.syn["weapons"]["category"] = array("Assault Rifles", "Sub Machine Guns", "Sniper Rifles", "Shotguns", "Light Machine Guns", "Pistols", "Launchers", "Extras");
-
-	self.syn["weapons"]["extras"][0] = array("defaultweapon_mp");
-	self.syn["weapons"]["extras"][1] = array("Default Weapon");
-
-	self.syn["weapons"]["extras"]["tranzit"][0] = array("equip_turbine_zm");
-	self.syn["weapons"]["extras"]["tranzit"][0] = array("Turbine");
-
-	self.syn["weapons"]["extras"]["mob_of_the_dead"][0] = array("alcatraz_shield_zm", "lightning_hands_zm", "spoon_zm_alcatraz", "spork_zm_alcatraz");
-	self.syn["weapons"]["extras"]["mob_of_the_dead"][1] = array("Zombie Shield", "Lightning Hands", "Spoon", "Spork");
-
-	self.syn["weapons"]["extras"]["origins"][0] = array("tomb_shield_zm", "sticky_grenade_zm");
-	self.syn["weapons"]["extras"]["origins"][1] = array("Zombie Shield", "Semtex Grenades");
-
-	// Perks
-
-	self.syn["perks"][0] = array("specialty_quickrevive", "specialty_armorvest", "specialty_rof", "specialty_longersprint", "specialty_fastreload", "specialty_additionalprimaryweapon", "specialty_deadshot", "specialty_scavenger", "specialty_grenadepulldeath", "specialty_finalstand", "specialty_nomotionsensor", "specialty_flakjacket");
-	self.syn["perks"][1] = array("Quick Revive", "Juggernog", "Double Tap", "Stamin-Up", "Speed Cola", "Mule Kick", "Deadshot", "Tombstone", "Electric Cherry", "Who's Who", "Vulture Aid", "PhD Flopper");
-
-	self.syn["perks"]["common"] = array("specialty_armorvest", "specialty_rof", "specialty_fastreload");
-	self.syn["perks"]["tranzit"] = array("specialty_quickrevive", "specialty_longersprint", "specialty_scavenger");
-	self.syn["perks"]["die_rise"] = array("specialty_quickrevive", "specialty_additionalprimaryweapon", "specialty_finalstand");
-	self.syn["perks"]["mob_of_the_dead"] = array("specialty_additionalprimaryweapon", "specialty_deadshot", "specialty_grenadepulldeath");
-	self.syn["perks"]["buried"] = array("specialty_quickrevive", "specialty_additionalprimaryweapon", "specialty_longersprint", "specialty_nomotionsensor");
-	self.syn["perks"]["origins"] = array("specialty_quickrevive", "specialty_flakjacket", "specialty_additionalprimaryweapon", "specialty_longersprint", "specialty_deadshot", "specialty_grenadepulldeath");
-	self.syn["perks"]["nuketown"] = array("specialty_quickrevive");
-
-	// Visions
-
-	foreach(type, v_array in level.vsmgr) {
-		foreach(v_name, v_struct in level.vsmgr[type].info) {
-			vision = level.vsmgr[type].info[v_name];
-			displayName = construct_string(replace_character(vision.name, "_", " "));
-			if(isSubStr(displayName, "Zm")) {
-				displayName = getSubStr(displayName, 3);
+	
+	if(!isDefined(level.syn_arrays_defined)) {
+		level.syn = [];
+	
+		// Visions
+	
+		level.syn["visions"]["mob_of_the_dead"][0] = array("zm_afterlife", "zm_audio_log", "zm_electric_cherry");
+		level.syn["visions"]["mob_of_the_dead"][1] = array("Afterlife", "Black & White", "Electric Cherry");
+	
+		level.syn["visions"]["origins"][0] = array("zm_powerup_zombie_blood_visionset");
+		level.syn["visions"]["origins"][1] = array("Zombie Blood");
+	
+		// Weapons
+	
+		level.syn["weapons"]["category"] = array("Assault Rifles", "Sub Machine Guns", "Sniper Rifles", "Shotguns", "Light Machine Guns", "Pistols", "Launchers", "Extras");
+	
+		level.syn["weapons"]["extras"][0] = array("defaultweapon_mp");
+		level.syn["weapons"]["extras"][1] = array("Default Weapon");
+	
+		level.syn["weapons"]["extras"]["tranzit"][0] = array("equip_turbine_zm");
+		level.syn["weapons"]["extras"]["tranzit"][0] = array("Turbine");
+	
+		level.syn["weapons"]["extras"]["mob_of_the_dead"][0] = array("alcatraz_shield_zm", "lightning_hands_zm", "spoon_zm_alcatraz", "spork_zm_alcatraz");
+		level.syn["weapons"]["extras"]["mob_of_the_dead"][1] = array("Zombie Shield", "Lightning Hands", "Spoon", "Spork");
+	
+		level.syn["weapons"]["extras"]["origins"][0] = array("tomb_shield_zm", "sticky_grenade_zm");
+		level.syn["weapons"]["extras"]["origins"][1] = array("Zombie Shield", "Semtex Grenades");
+	
+		// Perks
+	
+		level.syn["perks"]["common"][0] = array("specialty_quickrevive", "specialty_armorvest", "specialty_rof", "specialty_longersprint", "specialty_fastreload", "specialty_additionalprimaryweapon", "specialty_deadshot", "specialty_scavenger", "specialty_grenadepulldeath", "specialty_finalstand", "specialty_nomotionsensor", "specialty_flakjacket");
+		level.syn["perks"]["common"][1] = array("Quick Revive", "Juggernog", "Double Tap", "Stamin-Up", "Speed Cola", "Mule Kick", "Deadshot", "Tombstone", "Electric Cherry", "Who's Who", "Vulture Aid", "PhD Flopper");
+		
+		vending_triggers = getEntArray("zombie_vending", "targetname");
+		level.syn["perks"]["all"] = [];
+	
+		for(i = 0; i < vending_triggers.size; i++) {
+			perk = vending_triggers[i].script_noteworthy;
+	
+			if(perk == "specialty_weapupgrade") {
+				continue;
 			}
-			vision.displayName = displayName;
-			foreach(existingVision in self.syn["visions"]) {
-				if(vision.name == existingVision.name) {
-					self.isInArray = true;
+			level.syn["perks"]["all"][level.syn["perks"]["all"].size] = perk;
+		}
+	
+		// Visions
+	
+		foreach(type, v_array in level.vsmgr) {
+			foreach(v_name, v_struct in level.vsmgr[type].info) {
+				vision = level.vsmgr[type].info[v_name];
+				displayName = construct_string(replace_character(vision.name, "_", " "));
+				if(isSubStr(displayName, "Zm")) {
+					displayName = getSubStr(displayName, 3);
+				}
+				vision.displayName = displayName;
+				foreach(existingVision in level.syn["visions"]) {
+					if(vision.name == existingVision.name) {
+						self.isInArray = true;
+					}
+				}
+				if(!isDefined(self.isInArray)) {
+					level.syn["visions"][level.syn["visions"].size] = vision;
+				}
+				self.isInArray = undefined;
+			}
+		}
+	
+		// Powerups
+	
+		level.syn["powerups"][0] = getArrayKeys(level.zombie_include_powerups);
+		level.syn["powerups"][1] = [];
+		for(i = 0; i < level.syn["powerups"][0].size; i++) {
+			level.syn["powerups"][1][i] = construct_string(replace_character(level.syn["powerups"][0][i], "_", " "));
+			if(level.syn["powerups"][1][i] == "Full Ammo") {
+				level.syn["powerups"][1][i] = "Max Ammo";
+			} else if (level.syn["powerups"][1][i] == "Insta Kill") {
+				level.syn["powerups"][1][i] = "Insta-Kill";
+			}
+		}
+	
+		// Weapons
+	
+		weapon_types = array("assault", "smg", "cqb", "lmg", "sniper", "pistol", "launcher", "grenade", "special");
+	
+		weapon_names = [];
+		foreach(weapon in getArrayKeys(level.zombie_weapons)) {
+			weapon_names[weapon_names.size] = weapon;
+		}
+	
+		for(i = 0; i < weapon_types.size; i++) {
+			level.syn["weapons"][i] = [];
+			for(e = 1; e < 156; e++) {
+				weapon_category = tableLookup("zm/zm_statstable.csv", 0, e, 2);
+				weapon_id = tableLookup("zm/zm_statstable.csv", 0, e, 4);
+				weapon_id = weapon_id + "_zm";
+	
+				if(weapon_category == "weapon_" + weapon_types[i] && weapon_id != "sticky_grenade_zm" && strTok(weapon_id, "_")[2] != "upgraded") {
+					if(isInArray(weapon_names, weapon_id)) {
+						weapon = spawnStruct();
+						weapon.name = getWeaponDisplayName(weapon_id);
+						if(weapon_id == "knife_ballistic_bowie_zm") {
+							weapon.name = "Ballistic Knife (Bowie)";
+						} else if(weapon_id == "jetgun_zm") {
+							weapon.name = "Jet Gun";
+						} else if(weapon_id == "frag_grenade_zm") {
+							weapon.name = "Frag Grenades";
+						} else if(weapon_id == "cymbal_monkey_zm") {
+							weapon.name = "Monkey Bombs";
+						} else if(weapon_id == "emp_grenade_zm") {
+							weapon.name = "EMP Grenades";
+						} else if(weapon_id == "beacon_zm") {
+							weapon.name = "G-Strike";
+						}
+						weapon.id = weapon_id;
+						if(weapon_category == "weapon_grenade") {
+							weapon.category = "weapon_special";
+						} else {
+							weapon.category = weapon_category;
+						}
+						if(weapon_id == "lsat_zm") {
+							weapon.category = "weapon_lmg";
+						} else if(weapon_id == "fnfal_zm") {
+							weapon.category = "weapon_assault";
+						} else if(weapon_id == "galil_zm") {
+							weapon.category = "weapon_assault";
+						} else if(weapon_id == "ak74u_extclip_zm") {
+							weapon.category = "weapon_smg";
+						}
+						level.syn["weapons"][i][level.syn["weapons"][i].size] = weapon;
+					}
 				}
 			}
-			if(!isDefined(self.isInArray)) {
-				self.syn["visions"][self.syn["visions"].size] = vision;
-			}
-			self.isInArray = undefined;
 		}
-	}
-
-	// Powerups
-
-	self.syn["powerups"][0] = getArrayKeys(level.zombie_include_powerups);
-	self.syn["powerups"][1] = [];
-	for(i = 0; i < self.syn["powerups"][0].size; i++) {
-	  self.syn["powerups"][1][i] = construct_string(replace_character(self.syn["powerups"][0][i], "_", " "));
-		if(self.syn["powerups"][1][i] == "Full Ammo") {
-			self.syn["powerups"][1][i] = "Max Ammo";
-		} else if (self.syn["powerups"][1][i] == "Insta Kill") {
-			self.syn["powerups"][1][i] = "Insta-Kill";
-		}
-	}
-
-	// Weapons
-
-	weapon_types = array("assault", "smg", "cqb", "lmg", "sniper", "pistol", "launcher", "grenade", "special");
-
-	weapon_names = [];
-	foreach(weapon in getArrayKeys(level.zombie_weapons)) {
-		weapon_names[weapon_names.size] = weapon;
-	}
-
-	for(i = 0; i < weapon_types.size; i++) {
-		self.syn["weapons"][i] = [];
-		for(e = 1; e < 156; e++) {
-			weapon_category = tableLookup("zm/zm_statstable.csv", 0, e, 2);
-			weapon_id = tableLookup("zm/zm_statstable.csv", 0, e, 4);
-			weapon_id = weapon_id + "_zm";
-
-			if(weapon_category == "weapon_" + weapon_types[i] && weapon_id != "sticky_grenade_zm" && strTok(weapon_id, "_")[2] != "upgraded") {
-				if(isInArray(weapon_names, weapon_id)) {
-					weapon = spawnStruct();
-					weapon.name = getWeaponDisplayName(weapon_id);
-					if(weapon_id == "knife_ballistic_bowie_zm") {
-						weapon.name = "Ballistic Knife (Bowie)";
-					} else if(weapon_id == "jetgun_zm") {
-						weapon.name = "Jet Gun";
-					} else if(weapon_id == "frag_grenade_zm") {
-						weapon.name = "Frag Grenades";
-					} else if(weapon_id == "cymbal_monkey_zm") {
-						weapon.name = "Monkey Bombs";
-					} else if(weapon_id == "emp_grenade_zm") {
-						weapon.name = "EMP Grenades";
-					} else if(weapon_id == "beacon_zm") {
-						weapon.name = "G-Strike";
-					}
-					weapon.id = weapon_id;
-					if(weapon_category == "weapon_grenade") {
-						weapon.category = "weapon_special";
-					} else {
-						weapon.category = weapon_category;
-					}
-					if(weapon_id == "lsat_zm") {
-						weapon.category = "weapon_lmg";
-					} else if(weapon_id == "fnfal_zm") {
-						weapon.category = "weapon_assault";
-					} else if(weapon_id == "galil_zm") {
-						weapon.category = "weapon_assault";
-					} else if(weapon_id == "ak74u_extclip_zm") {
-						weapon.category = "weapon_smg";
-					}
-					self.syn["weapons"][i][self.syn["weapons"][i].size] = weapon;
-				}
-			}
-		}
+		level.syn_arrays_defined = true;
 	}
 }
 
@@ -735,8 +742,8 @@ get_bullet_trace_position() {
 }
 
 load_weapons(weapon_category) {
-	for(i = 0; i < self.syn["weapons"].size; i++) {
-		foreach(weapon in self.syn["weapons"][i]) {
+	for(i = 0; i < level.syn["weapons"].size; i++) {
+		foreach(weapon in level.syn["weapons"][i]) {
 			if(weapon.category == weapon_category) {
 				self add_option(weapon.name, undefined, ::give_weapon, weapon.id);
 			}
@@ -1245,6 +1252,8 @@ menu_option() {
 			self add_option("Give Perkaholic", undefined, ::give_perkaholic);
 			self add_option("Take Perkaholic", undefined, ::take_perkaholic);
 
+			self add_increment("Set Perk Limit", undefined, ::set_perk_limit, 4, 1, 99, 1);
+
 			break;
 		case "Zombie Options":
 			self set_title(menu);
@@ -1280,8 +1289,8 @@ menu_option() {
 
 			self add_toggle("Shoot Powerups", undefined, ::shoot_powerups, self.shoot_powerups);
 
-			for(i = 0; i < self.syn["powerups"][0].size; i++) {
-				self add_option("Spawn " + self.syn["powerups"][1][i], undefined, ::spawn_powerup, self.syn["powerups"][0][i]);
+			for(i = 0; i < level.syn["powerups"][0].size; i++) {
+				self add_option("Spawn " + level.syn["powerups"][1][i], undefined, ::spawn_powerup, level.syn["powerups"][0][i]);
 			}
 
 			break;
@@ -1303,13 +1312,8 @@ menu_option() {
 			break;
 		case "Give Perks":
 			self set_title(menu);
-
-			foreach(perk in self.syn["perks"]["common"]) {
-				perk_name = get_perk_name(perk);
-				self add_option(perk_name, undefined, ::give_perk, perk);
-			}
-
-			foreach(perk in self.syn["perks"][self.map_name]) {
+			
+			foreach(perk in level.syn["perks"]["all"]) {
 				perk_name = get_perk_name(perk);
 				self add_option(perk_name, undefined, ::give_perk, perk);
 			}
@@ -1317,17 +1321,10 @@ menu_option() {
 			break;
 		case "Take Perks":
 			self set_title(menu);
-
-			foreach(perk in self.syn["perks"]["common"]) {
+			
+			foreach(perk in level.syn["perks"]["all"]) {
 				perk_name = get_perk_name(perk);
 				self add_option(perk_name, undefined, ::take_perk, perk);
-			}
-
-			if(self.map_name != "nuketown") {
-				foreach(perk in self.syn["perks"][self.map_name]) {
-					perk_name = get_perk_name(perk);
-					self add_option(perk_name, undefined, ::take_perk, perk);
-				}
 			}
 
 			break;
@@ -1349,12 +1346,12 @@ menu_option() {
 			map = self.map_name;
 
 			if(map == "mob_of_the_dead" || map == "origins") {
-				for(i = 0; i < self.syn["visions"][map][0].size; i++) {
-					self add_option(self.syn["visions"][map][1][i], undefined, ::set_vision, self.syn["visions"][map][0][i]);
+				for(i = 0; i < level.syn["visions"][map][0].size; i++) {
+					self add_option(level.syn["visions"][map][1][i], undefined, ::set_vision, level.syn["visions"][map][0][i]);
 				}
 			}
 
-			foreach(vision in self.syn["visions"]) {
+			foreach(vision in level.syn["visions"]) {
 				switch(vision.name) {
 					case "":
 						break;
@@ -1380,8 +1377,8 @@ menu_option() {
 		case "Give Weapons":
 			self set_title(menu);
 
-			for(i = 0; i < self.syn["weapons"]["category"].size; i++) {
-				self add_option(self.syn["weapons"]["category"][i], undefined, ::new_menu, self.syn["weapons"]["category"][i]);
+			for(i = 0; i < level.syn["weapons"]["category"].size; i++) {
+				self add_option(level.syn["weapons"]["category"][i], undefined, ::new_menu, level.syn["weapons"]["category"][i]);
 			}
 
 			break;
@@ -1432,15 +1429,15 @@ menu_option() {
 
 			load_weapons("weapon_special");
 
-			for(i = 0; i < self.syn["weapons"]["extras"][0].size; i++) {
-				self add_option(self.syn["weapons"]["extras"][1][i], "Added via Global Extra", ::give_weapon, self.syn["weapons"]["extras"][0][i]);
+			for(i = 0; i < level.syn["weapons"]["extras"][0].size; i++) {
+				self add_option(level.syn["weapons"]["extras"][1][i], "Added via Global Extra", ::give_weapon, level.syn["weapons"]["extras"][0][i]);
 			}
 
 			map = self.map_name;
 
 			if(map == "tranzit" || map == "mob_of_the_dead" || map == "origins") {
-				for(i = 0; i < self.syn["weapons"]["extras"][map][0].size; i++) {
-					self add_option(self.syn["weapons"]["extras"][map][1][i], "Added via Map Extra", ::give_weapon, self.syn["weapons"]["extras"][map][0][i]);
+				for(i = 0; i < level.syn["weapons"]["extras"][map][0].size; i++) {
+					self add_option(level.syn["weapons"]["extras"][map][1][i], "Added via Map Extra", ::give_weapon, level.syn["weapons"]["extras"][map][0][i]);
 				}
 			}
 
@@ -1736,9 +1733,9 @@ take_points(value) {
 // Perk Options
 
 get_perk_name(perk) {
-	for(i = 0; i < self.syn["perks"][0].size; i++) {
-		if(perk == self.syn["perks"][0][i]) {
-			return self.syn["perks"][1][i];
+	for(i = 0; i < level.syn["perks"]["common"][0].size; i++) {
+		if(perk == level.syn["perks"]["common"][0][i]) {
+			return level.syn["perks"]["common"][1][i];
 		}
 	}
 	return perk;
@@ -1757,7 +1754,7 @@ take_perk(perk) {
 }
 
 give_perkaholic() {
-	foreach(perk in self.syn["perks"][0]) {
+	foreach(perk in level.syn["perks"]["all"]) {
 		if(isDefined(self.perk_purchased) && self.perk_purchased == perk) {
 			continue;
 		}
@@ -1770,12 +1767,16 @@ give_perkaholic() {
 }
 
 take_perkaholic() {
-	foreach(perk in self.syn["perks"][0]) {
+	foreach(perk in level.syn["perks"]["all"]) {
 		if(self hasPerk(perk)) {
 			self notify(perk + "_stop");
 		}
 		wait 0.25;
 	}
+}
+
+set_perk_limit(value) {
+	level.perk_purchase_limit = value;
 }
 
 // Player Options
@@ -1964,7 +1965,7 @@ shoot_powerups_loop() {
 
 	for(;;) {
 		while(self attackButtonPressed()) {
-			powerup = self.syn["powerups"][0][randomint(self.syn["powerups"][0].size)];
+			powerup = level.syn["powerups"][0][randomint(level.syn["powerups"][0].size)];
 			specific_powerup_drop(powerup, get_bullet_trace_position());
 			wait 0.5;
 		}
