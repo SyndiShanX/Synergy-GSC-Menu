@@ -13,9 +13,9 @@ autoexec __init__system__() { //89f2df9
 init() { //9284135d
 	level flag::wait_till("all_players_spawned");
 	level flag::wait_till("initial_blackscreen_passed");
-	
+
 	wait 5;
-	
+
 	callback::on_ai_damage(&patch_damage);
 	callback::on_ai_killed(&patch_hitmarker);
 }
@@ -24,7 +24,7 @@ patch_damage(params) { //c61b72d9
 	if(isDefined(self.havelina_patching) && self.havelina_patching) {
 		return;
 	}
-	
+
 	if(!isDefined(self) || !isAlive(self)) {
 		return;
 	}
@@ -37,10 +37,10 @@ patch_damage(params) { //c61b72d9
 	if(isPlayer(attacker)) {
 		damage_weapon = zm_weapons::get_base_weapon(weapon);
 		havelina = zm_weapons::get_base_weapon(getweapon("sniper_damagesemi_t8"));
-		
+
 		if(damage_weapon == havelina && zm_weapons::is_weapon_upgraded(weapon)) {
 			self.havelina_patching = true;
-			
+
 			pap_level = attacker zm_pap_util::function_83c29ddb(weapon);
 			pap_multiplier = (600 / (49 * (pap_level + 4)));
 			damage_modified = int((((pap_level * 0.45) + 1.8) * damage) * pap_multiplier);
@@ -60,11 +60,11 @@ patch_damage(params) { //c61b72d9
 			} else {
 				final_damage = damage_modified;
 			}
-			
+
 			self doDamage((final_damage - damage), self.origin, attacker);
-			
+
 			wait 0.05;
-			
+
 			if(isDefined(self)) {
 				self.havelina_patching = undefined;
 			}
