@@ -4,7 +4,6 @@
 #using scripts\shared\array_shared;
 #using scripts\shared\callbacks_shared;
 #using scripts\shared\clientField_shared;
-#using scripts\shared\damagefeedback_shared;
 #using scripts\shared\flag_shared;
 #using scripts\shared\hud_util_shared;
 #using scripts\shared\spawner_shared;
@@ -249,12 +248,14 @@ function initial_variables() {
 		level.syn["powerups"][1] = [];
 		level.syn["powerups"][2] = [];
 		level.syn["powerups"][3] = [];
+
 		for(i = 0; i < level.syn["powerups"][0].size; i++) {
 			level.syn["powerups"][1][i] = construct_string(replace_character(level.syn["powerups"][0][i], "_", " "));
 			if(level.syn["powerups"][1][i] == "Ww Grenade") {
 				level.syn["powerups"][1][i] = "Widow's Wine Grenade";
 			}
 		}
+
 		for(i = 0; i < level.syn["powerups"][0].size; i++) {
 			level.syn["powerups"][2][level.syn["powerups"][2].size] = false;
 		}
@@ -266,6 +267,7 @@ function initial_variables() {
 
 		level.syn["gobblegum"][0] = getArrayKeys(level.bgb);
 		level.syn["gobblegum"][1] = [];
+
 		for(i = 0; i < level.syn["gobblegum"][0].size; i++) {
 			level.syn["gobblegum"][1][i] = construct_string(replace_character(getSubStr(level.syn["gobblegum"][0][i], 7), "_", " "));
 		}
@@ -281,6 +283,7 @@ function initial_variables() {
 
 		for(i = 0; i < weapon_types.size; i++) {
 			level.syn["weapons"][i] = [];
+
 			for(e = 1; e < 100; e++) {
 				weapon_category = tableLookup("gamedata/stats/zm/zm_statstable.csv", 0, e, 2);
 				weapon_id = tableLookup("gamedata/stats/zm/zm_statstable.csv", 0, e, 4);
@@ -305,6 +308,7 @@ function initial_variables() {
 		level.syn["weapons"][9] = [];
 		foreach(weapon in getArrayKeys(level.zombie_weapons)) {
 			isInArray = false;
+
 			for(e = 0; e < level.syn["weapons"].size; e++) {
 				if(isDefined(level.syn["weapons"][e])) {
 					for(i = 0; i < level.syn["weapons"][e].size; i++) {
@@ -1381,6 +1385,10 @@ function set_options() {
 				}
 				value = abs((self.syn_structure[x].minimum - self.syn_structure[x].maximum)) / 224;
 				width = ceil((self.syn_slider[(self.syn_current_menu + "_" + x)] - self.syn_structure[x].minimum) / value);
+				
+				if(width > 224) {
+					width = 224;
+				}
 
 				if(width >= 0) {
 					self.menu["slider"] set_shader("white", int(width), 16);
@@ -1538,6 +1546,7 @@ function menu_option() {
 			self add_toggle("No Target", "Zombies won't Target You", &no_target, self.syn_no_target);
 
 			self add_toggle("Enable Hitmarkers", undefined, &enable_hitmarkers, self.syn_enable_hitmarkers);
+			self add_increment("Hitmarker Scale", undefined, &set_hitmarker_scale, 1, 0.25, 2.5, 0.25);
 			self add_toggle("Zombie Counter", undefined, &zombie_counter, self.syn_zombie_counter);
 
 			map = self.syn_map_name;
@@ -2254,7 +2263,7 @@ function exo_movement_loop() {
 	level endon("game_ended");
 
 	for(;;) {
-    if(self jumpButtonPressed()) {
+	  if(self jumpButtonPressed()) {
 			exo_blast = self playSoundToPlayer("zmb_bgb_powerup_burnedout", self);
 			while(self jumpButtonPressed()) {
 				wait 0.1;
@@ -2441,7 +2450,7 @@ function keep_mule_kick_weapon_loop() {
 	level endon("game_ended");
 
 	for(;;) {
-   if(self hasPerk("specialty_additionalprimaryweapon") && isDefined(self.weapon_taken_by_losing_specialty_additionalprimaryweapon)) {
+	 if(self hasPerk("specialty_additionalprimaryweapon") && isDefined(self.weapon_taken_by_losing_specialty_additionalprimaryweapon)) {
 			if(isDefined(level.return_additionalprimaryweapon)) {
 				self[[level.return_additionalprimaryweapon]](self.weapon_taken_by_losing_specialty_additionalprimaryweapon);
 			} else {
@@ -2463,9 +2472,9 @@ function speed_cola_buff() {
 		self notify("stop_speed_cola_buff");
 		wait 1.1;
 		self unsetPerk("specialty_fastads");
-    self unsetPerk("specialty_fastweaponswitch");
-    self unsetPerk("specialty_fastequipmentuse");
-    self unsetPerk("specialty_fasttoss");
+	  self unsetPerk("specialty_fastweaponswitch");
+	  self unsetPerk("specialty_fastequipmentuse");
+	  self unsetPerk("specialty_fasttoss");
 	}
 }
 
@@ -2475,7 +2484,7 @@ function speed_cola_buff_loop() {
 
 	for(;;) {
 		if(self hasPerk("specialty_fastreload") && !(self hasPerk("specialty_fastads") || self hasPerk("specialty_fastweaponswitch") || self hasPerk("specialty_fastequipmentuse") || self hasPerk("specialty_fasttoss"))) {
-      if(self.syn_speed_cola_fastads) {
+	    if(self.syn_speed_cola_fastads) {
 				self setPerk("specialty_fastads");
 			}
 			if(self.syn_speed_cola_fastweaponswitch) {
@@ -2485,11 +2494,11 @@ function speed_cola_buff_loop() {
 				self setPerk("specialty_fastequipmentuse");
 				self setPerk("specialty_fasttoss");
 			}
-    } else if(!self hasPerk("specialty_fastreload")) {
+	  } else if(!self hasPerk("specialty_fastreload")) {
 			self unsetPerk("specialty_fastads");
-      self unsetPerk("specialty_fastweaponswitch");
-      self unsetPerk("specialty_fastequipmentuse");
-      self unsetPerk("specialty_fasttoss");
+	    self unsetPerk("specialty_fastweaponswitch");
+	    self unsetPerk("specialty_fastequipmentuse");
+	    self unsetPerk("specialty_fasttoss");
 		}
 		wait 1;
 	}
@@ -2543,7 +2552,7 @@ function stamin_up_buff_loop() {
 				self setPerk("specialty_sprintgrenadelethal");
 				self setPerk("specialty_sprintgrenadetactical");
 			}
-    } else if(!self hasPerk("specialty_staminup")) {
+	  } else if(!self hasPerk("specialty_staminup")) {
 			self unsetPerk("specialty_sprintfire");
 			self unsetPerk("specialty_sprintfirerecovery");
 			self unsetPerk("specialty_stalker");
@@ -3242,15 +3251,15 @@ function set_zombie_speed(speed) {
 }
 
 function update_zombie_speed_restore() {
-  if(level.round_number < 5) {
-    level.run_cycle = "walk";
-  } else {
-    if(level.round_number < 10) {
-      level.run_cycle = "run";
-    } else {
-      level.run_cycle = "sprint";
-    }
-  }
+	if(level.round_number < 5) {
+	  level.run_cycle = "walk";
+	} else {
+	  if(level.round_number < 10) {
+	    level.run_cycle = "run";
+	  } else {
+	    level.run_cycle = "sprint";
+	  }
+	}
 
 	foreach(zombie in get_zombies()) {
 		zombie.syn_set_speed = undefined;
@@ -3363,20 +3372,63 @@ function enable_hitmarkers() {
 		zm::register_zombie_damage_override_callback(&hitmarker);
 		zm_spawner::register_zombie_death_event_callback(&kill_hitmarker);
 	} else {
-		arrayremovevalue(level.zombie_damage_override_callbacks, &hitmarker);
-		arrayremovevalue(level.zombie_death_callbacks, &kill_hitmarker);
+		arrayRemoveValue(level.zombie_damage_override_callbacks, &hitmarker);
+		arrayRemoveValue(level.zombie_death_callbacks, &kill_hitmarker);
 	}
 }
 
-function hitmarker(willbekilled, inflictor, attacker, damage, flags, meansofdeath, weapon, point, dir, hitloc, offsettime, damagefromunderneath, surfacenormal) {
+function hitmarker(will_be_killed, inflictor, attacker, damage, flags, means_of_death, weapon, point, direction, hit_location, offset_time, damage_from_underneath, surface_normal) {
 	if(isDefined(attacker) && isPlayer(attacker)) {
-		attacker thread damagefeedback::update_override("damage_feedback", "", undefined);
+		attacker thread update_hitmarker("damage_feedback", "", undefined);
 	}
 }
 
 function kill_hitmarker(attacker) {
 	if(isDefined(attacker) && isPlayer(attacker)) {
-		attacker thread damagefeedback::update_override("damage_feedback_glow_orange", "", undefined);
+		attacker thread update_hitmarker("damage_feedback_glow_orange", "", undefined);
+	}
+}
+
+function set_hitmarker_scale(value) {
+	self.hud_damageFeedback.scale = value;
+}
+
+function update_hitmarker(icon, sound, additional_icon) {
+	if(!isPlayer(self)) {
+	  return;
+	}
+
+	if(!isDefined(self.hud_damageFeedback.scale)) {
+		self.hud_damageFeedback.scale = 1;
+	}
+
+	width = (24 * self.hud_damageFeedback.scale);
+	height = (48 * self.hud_damageFeedback.scale);
+
+	self playLocalSound(sound);
+
+	if(isDefined(self.hud_damageFeedback)) {
+		self.hud_damageFeedback setShader(icon, int(width), int(height));
+		self.hud_damageFeedback.x = (-0.5 * width);
+		self.hud_damageFeedback.y = (-0.25 * height);
+
+	  self.hud_damageFeedback.alpha = 1;
+	  self.hud_damageFeedback fadeOverTime(1);
+	  self.hud_damageFeedback.alpha = 0;
+	}
+
+	if(isDefined(self.hud_damageFeedback_additional)) {
+	  if(!isDefined(additional_icon)) {
+	    self.hud_damageFeedback_additional.alpha = 0;
+	  } else {
+			self.hud_damageFeedback_additional setShader(additional_icon, int(width), int(height));
+			self.hud_damageFeedback_additional.x = (-0.5 * width);
+			self.hud_damageFeedback_additional.y = (-0.25 * height);
+
+	    self.hud_damageFeedback_additional.alpha = 1;
+	    self.hud_damageFeedback_additional fadeOverTime(1);
+	    self.hud_damageFeedback_additional.alpha = 0;
+	  }
 	}
 }
 
