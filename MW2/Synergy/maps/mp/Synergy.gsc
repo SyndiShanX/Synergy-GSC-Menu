@@ -15,6 +15,21 @@ init() {
 	level.rankedmatch = 1; // Retropack
 }
 
+player_connect() {
+	level endon("game_ended");
+
+	for(;;) {
+		level waittill("connected", player);
+
+		player.access = set_variable(player isHost(), "Host",  "None");
+
+		if(player isHost()) {
+			player initial_variables();
+			player thread initialize_menu();
+		}
+	}
+}
+
 initial_variables() {
 	self.in_menu = false;
 	self.hud_created = false;
@@ -44,105 +59,67 @@ initial_variables() {
 	self.description_height = 0;
 	self.previous_option = undefined;
 
-	self.syn["visions"][0] = strTok("ac130;ac130_inverted;aftermath;airplane;airport;airport_death;airport_exterior;airport_green;airport_intro;airport_stairs;ambush;armada;armada_water;bigcity_destroyed;blackout;blackout_nvg;bog;boneyard;bridge;cargoship;cheat_bw;cheat_bw_contrast;cheat_bw_invert;cheat_chaplinnight;cheat_contrast;cheat_invert;cheat_invert_contrast;cliffhanger;dcemp;dcemp_emp;default;default_night;default_night_mp;end_game;introscreen;mp_afghan;mpnuke;mpnuke_aftermath;mpoutro;near_death;near_death_mp;thermal_mp", ";");
-	self.syn["visions"][1] = strTok("AC-130;AC-130 inverted;Aftermath;Airplane;Airport;Airport Death;Airport Exterior;Airport Green;Airport Intro;Airport Stairs;Ambush;Armada;Armada Water;Big City Destroyed;Blackout;Blackout Nvg;Bog;Boneyard;Bridge;Cargo Ship;Cheat BW;Cheat BW Contrast;Cheat BW Invert;Cheat Chaplin Night;Cheat Contrast;Cheat Invert;Cheat Invert Contrast;Cliff Hanger;DC;DC EMP;Default;Default Night;Default Night MP;End Game;Intro Screen;MP Afghan;MP Nuke;MP Nuke Aftermath;MP Outro;Near Death;Near Death MP;Thermal MP", ";");
+	if(!isDefined(level.arrays_defined)) {
 
-	self.syn["weapons"]["category"][0] = strTok("assault_rifles;sub_machine_guns;light_machine_guns;sniper_rifles;machine_pistols;shotguns;pistols;launchers;extras", ";");
-	self.syn["weapons"]["category"][1] = strTok("Assault Rifles;Sub Machine Guns;Light Machine Guns;Sniper Rifles;Machine Pistols;Shotguns;Pistols;Launchers;Extras", ";");
+		// Visions
 
-	// Weapon IDs
-	self.syn["weapons"]["assault_rifles"][0] =     strTok("m4;famas;scar;tavor;fal;m16;masada;fn2000;ak47;ak47classic", ";");
-	self.syn["weapons"]["sub_machine_guns"][0] =   strTok("mp5k;ump45;kriss;p90;uzi;ak74u;peacekeeper", ";");
-	self.syn["weapons"]["light_machine_guns"][0] = strTok("sa80;rpd;mg4;aug;m240", ";");
-	self.syn["weapons"]["sniper_rifles"][0] =      strTok("cheytac;barrett;wa2000;m21;m40a3;dragunov", ";");
-	self.syn["weapons"]["machine_pistols"][0] =    strTok("pp2000;glock;beretta393;tmp", ";");
-	self.syn["weapons"]["shotguns"][0] =           strTok("spas12;aa12;striker;ranger;m1014;model1887", ";");
-	self.syn["weapons"]["pistols"][0] =            strTok("usp;coltanaconda;beretta;deserteagle;deserteaglegold", ";");
-	self.syn["weapons"]["launchers"][0] =          strTok("at4;m79;stinger;javelin;rpg", ";");
-	self.syn["weapons"]["extras"][0] =             strTok("riotshield;defaultweapon;frag_grenade;semtex;throwingknife;claymore;c4;flash_grenade;concussion_grenade;smoke_grenade", ";");
+		level.syn["visions"][0] = strTok("ac130;ac130_inverted;aftermath;airplane;airport;airport_death;airport_exterior;airport_green;airport_intro;airport_stairs;ambush;armada;armada_water;bigcity_destroyed;blackout;blackout_nvg;bog;boneyard;bridge;cargoship;cheat_bw;cheat_bw_contrast;cheat_bw_invert;cheat_chaplinnight;cheat_contrast;cheat_invert;cheat_invert_contrast;cliffhanger;dcemp;dcemp_emp;default;default_night;default_night_mp;end_game;introscreen;mp_afghan;mpnuke;mpnuke_aftermath;mpoutro;near_death;near_death_mp;thermal_mp", ";");
+		level.syn["visions"][1] = strTok("AC-130;AC-130 inverted;Aftermath;Airplane;Airport;Airport Death;Airport Exterior;Airport Green;Airport Intro;Airport Stairs;Ambush;Armada;Armada Water;Big City Destroyed;Blackout;Blackout Nvg;Bog;Boneyard;Bridge;Cargo Ship;Cheat BW;Cheat BW Contrast;Cheat BW Invert;Cheat Chaplin Night;Cheat Contrast;Cheat Invert;Cheat Invert Contrast;Cliff Hanger;DC;DC EMP;Default;Default Night;Default Night MP;End Game;Intro Screen;MP Afghan;MP Nuke;MP Nuke Aftermath;MP Outro;Near Death;Near Death MP;Thermal MP", ";");
 
-	// Weapon Names
-	self.syn["weapons"]["assault_rifles"][1] =     strTok("M4A1;Famas;Scar-H;Tar-21;FAL;M16A4;ACR;F2000;AK-47;AK-47 Classic", ";");
-	self.syn["weapons"]["sub_machine_guns"][1] =   strTok("MP5K;UMP45;Vector;P90;Mini-Uzi;AK-74u;Peacekeeper", ";");
-	self.syn["weapons"]["light_machine_guns"][1] = strTok("L86 LSW;RPD;MG4;AUG HBAR;M240", ";");
-	self.syn["weapons"]["sniper_rifles"][1] =      strTok("Intervention;Barrett .50cal;WA2000;M21 EBR;M40A3;Dragunov", ";");
-	self.syn["weapons"]["machine_pistols"][1] =    strTok("PP2000;G18;M93 Raffica;TMP", ";");
-	self.syn["weapons"]["shotguns"][1] =           strTok("SPAS-12;AA-12;Striker;Ranger;M1014;Model 1887", ";");
-	self.syn["weapons"]["pistols"][1] =            strTok("USP .45;.44 Magnum;M9;Desert Eagle;Gold Desert Eagle", ";");
-	self.syn["weapons"]["launchers"][1] =          strTok("AT4-HS;Thumper;Stinger;Javelin;RPG-7", ";");
-	self.syn["weapons"]["extras"][1] =             strTok("Riot Shield;Default Weapon;Frag Grenade;Semtex;Throwing Knife;Claymore;C4;Flash Grenade;Stun Grenade;Smoke Grenade", ";");
+		level.syn["weapons"]["category"][0] = strTok("assault_rifles;sub_machine_guns;light_machine_guns;sniper_rifles;machine_pistols;shotguns;pistols;launchers;extras", ";");
+		level.syn["weapons"]["category"][1] = strTok("Assault Rifles;Sub Machine Guns;Light Machine Guns;Sniper Rifles;Machine Pistols;Shotguns;Pistols;Launchers;Extras", ";");
 
-	// Attachments
-	self.syn["attachments"][0] = strTok("reflex;eotech;acog;thermal;grip;gl;shotgun;tactical;heartbeat;silencer;xmags;rof;akimbo;fmj", ";");
-	self.syn["attachments"][1] = strTok("Reflex Sight;Holographic Sight;Acog Scope;Thermal Scope;Grip;Grenade Launcher;Shotgun;Tactical Knife;Heartbeat Sensor;Silencer;Extended Mags;Rapid Fire;Akimbo;FMJ", ";");
+		// Weapon IDs
 
-	// Perks
-	self.syn["perks"][0] = strTok("specialty_marathon;specialty_fastreload;specialty_scavenger;specialty_bling;specialty_ONEMANARMY;specialty_bulletdamage;specialty_lightweight;specialty_hardline;specialty_coldblooded;specialty_explosivedamage;specialty_extendedmelee;specialty_bulletaccuracy;specialty_localjammer;specialty_NINJA;specialty_detectexplosive;specialty_heartbreaker", ";");
-	self.syn["perks"][1] = strTok("Marathon;Slight of Hand;Scavenger;Bling;One Man Army;Stopping Power;Lightweight;Hardline;Cold-Blooded;Danger Close;Commando;Steady Aim;Scrambler;Ninja;SitRep;Last Stand", ";");
+		level.syn["weapons"]["assault_rifles"][0] =     strTok("m4;famas;scar;tavor;fal;m16;masada;fn2000;ak47;ak47classic", ";");
+		level.syn["weapons"]["sub_machine_guns"][0] =   strTok("mp5k;ump45;kriss;p90;uzi;ak74u;peacekeeper", ";");
+		level.syn["weapons"]["light_machine_guns"][0] = strTok("sa80;rpd;mg4;aug;m240", ";");
+		level.syn["weapons"]["sniper_rifles"][0] =      strTok("cheytac;barrett;wa2000;m21;m40a3;dragunov", ";");
+		level.syn["weapons"]["machine_pistols"][0] =    strTok("pp2000;glock;beretta393;tmp", ";");
+		level.syn["weapons"]["shotguns"][0] =           strTok("spas12;aa12;striker;ranger;m1014;model1887", ";");
+		level.syn["weapons"]["pistols"][0] =            strTok("usp;coltanaconda;beretta;deserteagle;deserteaglegold", ";");
+		level.syn["weapons"]["launchers"][0] =          strTok("at4;m79;stinger;javelin;rpg", ";");
+		level.syn["weapons"]["extras"][0] =             strTok("riotshield;defaultweapon;frag_grenade;semtex;throwingknife;claymore;c4;flash_grenade;concussion_grenade;smoke_grenade", ";");
 
-	self.syn["death_streaks"][0] = strTok("specialty_copycat;specialty_combathigh;specialty_MARTYRDOM;specialty_finalstand", ";");
-	self.syn["death_streaks"][1] = strTok("Copycat;Painkiller;Martyrdom;Finalstand", ";");
+		// Weapon Names
 
-	// Killstreaks
-	self.syn["killstreaks"][0] = strTok("uav;airdrop;counter_uav;sentry;airdrop_sentry_minigun;predator_missile;precision_airstrike;harrier_airstrike;helicopter;airdrop_mega;helicopter_flares;stealth_airstrike;helicopter_minigun;ac130;emp;nuke", ";");
-	self.syn["killstreaks"][1] = strTok("UAV;Care Package;Counter-UAV;Sentry Gun;Sentry Gun Care Package;Predator Missile;Precision Airstrike;Harrier Strike;Attack Helicopter;Emergency Airdrop;Pave Low;Stealth Bomber;Chopper Gunner;AC-130;EMP;Nuke", ";");
-	self.syn["killstreaks"][2] = strTok("3;4;4;5;5;5;6;7;7;8;9;9;11;11;15;25", ";");
-}
+		level.syn["weapons"]["assault_rifles"][1] =     strTok("M4A1;Famas;Scar-H;Tar-21;FAL;M16A4;ACR;F2000;AK-47;AK-47 Classic", ";");
+		level.syn["weapons"]["sub_machine_guns"][1] =   strTok("MP5K;UMP45;Vector;P90;Mini-Uzi;AK-74u;Peacekeeper", ";");
+		level.syn["weapons"]["light_machine_guns"][1] = strTok("L86 LSW;RPD;MG4;AUG HBAR;M240", ";");
+		level.syn["weapons"]["sniper_rifles"][1] =      strTok("Intervention;Barrett .50cal;WA2000;M21 EBR;M40A3;Dragunov", ";");
+		level.syn["weapons"]["machine_pistols"][1] =    strTok("PP2000;G18;M93 Raffica;TMP", ";");
+		level.syn["weapons"]["shotguns"][1] =           strTok("SPAS-12;AA-12;Striker;Ranger;M1014;Model 1887", ";");
+		level.syn["weapons"]["pistols"][1] =            strTok("USP .45;.44 Magnum;M9;Desert Eagle;Gold Desert Eagle", ";");
+		level.syn["weapons"]["launchers"][1] =          strTok("AT4-HS;Thumper;Stinger;Javelin;RPG-7", ";");
+		level.syn["weapons"]["extras"][1] =             strTok("Riot Shield;Default Weapon;Frag Grenade;Semtex;Throwing Knife;Claymore;C4;Flash Grenade;Stun Grenade;Smoke Grenade", ";");
 
-create_menu() {
-	self freezeControls(false);
-	
-	level.player_out_of_playable_area_monitor = false;
-	self notify("stop_player_out_of_playable_area_monitor");
-	
-	self thread input_manager();
-	
-	self.menu["border"] = self create_shader("white", "TOP_LEFT", "TOPCENTER", (self.x_offset - 1), (self.y_offset - 1), 226, 122, self.color_theme, 1, 1);
-	self.menu["background"] = self create_shader("white", "TOP_LEFT", "TOPCENTER", self.x_offset, self.y_offset, 224, 121, (0.075, 0.075, 0.075), 1, 2);
-	self.menu["foreground"] = self create_shader("white", "TOP_LEFT", "TOPCENTER", self.x_offset, (self.y_offset + 15), 224, 106, (0.1, 0.1, 0.1), 1, 3);
-	self.menu["separator_1"] = self create_shader("white", "TOP_LEFT", "TOPCENTER", (self.x_offset + 5.5), (self.y_offset + 7.5), 42, 1, self.color_theme, 1, 10);
-	self.menu["separator_2"] = self create_shader("white", "TOP_RIGHT", "TOPCENTER", (self.x_offset + 220), (self.y_offset + 7.5), 42, 1, self.color_theme, 1, 10);
-	self.menu["cursor"] = self create_shader("white", "TOP_LEFT", "TOPCENTER", self.x_offset, 215, 224, 16, (0.15, 0.15, 0.15), 0, 4);
-	
-	self.menu["title"] = self create_text("Title", self.font, self.font_scale, "TOP_LEFT", "TOPCENTER", (self.x_offset + 94.5), (self.y_offset + 3), (1, 1, 1), 1, 10);
-	self.menu["description"] = self create_text("Description", self.font, self.font_scale, "TOP_LEFT", "TOPCENTER", (self.x_offset + 5), (self.y_offset + (self.option_limit * 17.5)), (0.75, 0.75, 0.75), 0, 10);
-	
-	for(i = 1; i <= self.option_limit; i++) {
-		self.menu["toggle_" + i] = self create_shader("white", "TOP_RIGHT", "TOPCENTER", (self.x_offset + 11), ((self.y_offset + 4) + (i * 15)), 8, 8, (0.25, 0.25, 0.25), 0, 9);
-		self.menu["slider_" + i] = self create_shader("white", "TOP_LEFT", "TOPCENTER", self.x_offset, (self.y_offset + (i * 15)), 224, 16, (0.25, 0.25, 0.25), 0, 5);
-		self.menu["option_" + i] = self create_text("", self.font, self.font_scale, "TOP_LEFT", "TOPCENTER", (self.x_offset + 5), ((self.y_offset + 4) + (i * 15)), (0.75, 0.75, 0.75), 1, 10);
-		self.menu["slider_text_" + i] = self create_text("", self.font, self.font_scale, "TOP_LEFT", "TOPCENTER", (self.x_offset + 132.5), ((self.y_offset + 4) + (i * 15)), (0.75, 0.75, 0.75), 0, 10);
-		self.menu["submenu_icon_" + i] = self create_shader("hud_arrow_right", "TOP_RIGHT", "TOPCENTER", (self.x_offset + 223), ((self.y_offset + 4) + (i * 15)), 7, 7, (0.5, 0.5, 0.5), 0, 10);
-	}
-	
-	self.hud_created = true;
-	
-	self.menu["title"] set_text("Controls");
-	self.menu["option_1"] set_text("Open: ^3[{+speed_throw}] ^7and ^3[{+melee}]");
-	self.menu["option_2"] set_text("Scroll: ^3[{+speed_throw}] ^7and ^3[{+attack}]");
-	self.menu["option_3"] set_text("Select: ^3[{+activate}] ^7Back: ^3[{+melee}]");
-	self.menu["option_4"] set_text("Sliders: ^3[{+smoke}] ^7and ^3[{+frag}]");
-	self.menu["option_5"].alpha = 0;
-	self.menu["option_6"].alpha = 0;
-	self.menu["option_7"].alpha = 0;
-	
-	self.menu["border"] set_shader("white", self.menu["border"].width, 78);
-	self.menu["background"] set_shader("white", self.menu["background"].width, 76);
-	self.menu["foreground"] set_shader("white", self.menu["foreground"].width, 61);
-	
-	self.controls_menu_open = true;
-	
-	wait 8;
-	
-	if(self.controls_menu_open) {
-		close_controls_menu();
+		// Attachments
+
+		level.syn["attachments"][0] = strTok("reflex;eotech;acog;thermal;grip;gl;shotgun;tactical;heartbeat;silencer;xmags;rof;akimbo;fmj", ";");
+		level.syn["attachments"][1] = strTok("Reflex Sight;Holographic Sight;Acog Scope;Thermal Scope;Grip;Grenade Launcher;Shotgun;Tactical Knife;Heartbeat Sensor;Silencer;Extended Mags;Rapid Fire;Akimbo;FMJ", ";");
+
+		// Perks
+
+		level.syn["perks"][0] = strTok("specialty_marathon;specialty_fastreload;specialty_scavenger;specialty_bling;specialty_ONEMANARMY;specialty_bulletdamage;specialty_lightweight;specialty_hardline;specialty_coldblooded;specialty_explosivedamage;specialty_extendedmelee;specialty_bulletaccuracy;specialty_localjammer;specialty_NINJA;specialty_detectexplosive;specialty_heartbreaker", ";");
+		level.syn["perks"][1] = strTok("Marathon;Slight of Hand;Scavenger;Bling;One Man Army;Stopping Power;Lightweight;Hardline;Cold-Blooded;Danger Close;Commando;Steady Aim;Scrambler;Ninja;SitRep;Last Stand", ";");
+
+		level.syn["death_streaks"][0] = strTok("specialty_copycat;specialty_combathigh;specialty_MARTYRDOM;specialty_finalstand", ";");
+		level.syn["death_streaks"][1] = strTok("Copycat;Painkiller;Martyrdom;Finalstand", ";");
+
+		// Killstreaks
+
+		level.syn["killstreaks"][0] = strTok("uav;airdrop;counter_uav;sentry;airdrop_sentry_minigun;predator_missile;precision_airstrike;harrier_airstrike;helicopter;airdrop_mega;helicopter_flares;stealth_airstrike;helicopter_minigun;ac130;emp;nuke", ";");
+		level.syn["killstreaks"][1] = strTok("UAV;Care Package;Counter-UAV;Sentry Gun;Sentry Gun Care Package;Predator Missile;Precision Airstrike;Harrier Strike;Attack Helicopter;Emergency Airdrop;Pave Low;Stealth Bomber;Chopper Gunner;AC-130;EMP;Nuke", ";");
+		level.syn["killstreaks"][2] = strTok("3;4;4;5;5;5;6;7;7;8;9;9;11;11;15;25", ";");
+
+		level.arrays_defined = true;
 	}
 }
 
 initialize_menu() {
 	level endon("game_ended");
 	self endon("disconnect");
-	
+
 	for(;;) {
 		event_name = self waittill_any_return("spawned_player", "player_downed", "death", "joined_spectators");
 		switch (event_name) {
@@ -170,17 +147,65 @@ initialize_verified_menu() {
 	level endon("game_ended");
 	self endon("disconnect");
 
-	for(;;) {
+	while(!self.syn_initialized) {
 		if(self.access != "None") {
 			if(!self.hud_created) {
 				self initial_variables();
-
-				wait 0.25;
-
+				self.syn_initialized = true;
 				self create_menu();
 			}
 		}
-		wait 1;
+		wait 0.1;
+	}
+}
+
+create_menu() {
+	self freezeControls(false);
+
+	level.player_out_of_playable_area_monitor = false;
+	self notify("stop_player_out_of_playable_area_monitor");
+
+	self thread input_manager();
+
+	self.menu["border"] = self create_shader("white", "TOP_LEFT", "TOPCENTER", (self.x_offset - 1), (self.y_offset - 1), 226, 122, self.color_theme, 1, 1);
+	self.menu["background"] = self create_shader("white", "TOP_LEFT", "TOPCENTER", self.x_offset, self.y_offset, 224, 121, (0.075, 0.075, 0.075), 1, 2);
+	self.menu["foreground"] = self create_shader("white", "TOP_LEFT", "TOPCENTER", self.x_offset, (self.y_offset + 15), 224, 106, (0.1, 0.1, 0.1), 1, 3);
+	self.menu["separator_1"] = self create_shader("white", "TOP_LEFT", "TOPCENTER", (self.x_offset + 5.5), (self.y_offset + 7.5), 42, 1, self.color_theme, 1, 10);
+	self.menu["separator_2"] = self create_shader("white", "TOP_RIGHT", "TOPCENTER", (self.x_offset + 220), (self.y_offset + 7.5), 42, 1, self.color_theme, 1, 10);
+	self.menu["cursor"] = self create_shader("white", "TOP_LEFT", "TOPCENTER", self.x_offset, 215, 224, 16, (0.15, 0.15, 0.15), 0, 4);
+
+	self.menu["title"] = self create_text("Title", self.font, self.font_scale, "TOP_LEFT", "TOPCENTER", (self.x_offset + 94.5), (self.y_offset + 3), (1, 1, 1), 1, 10);
+	self.menu["description"] = self create_text("Description", self.font, self.font_scale, "TOP_LEFT", "TOPCENTER", (self.x_offset + 5), (self.y_offset + (self.option_limit * 17.5)), (0.75, 0.75, 0.75), 0, 10);
+	self.menu["slider_text"] = self create_text("", self.font, self.font_scale, "TOP_LEFT", "TOPCENTER", (self.x_offset + 132.5), (self.y_offset + 19), (0.75, 0.75, 0.75), 0, 10);
+	self.menu["slider"] = self create_shader("white", "TOP_LEFT", "TOPCENTER", self.x_offset, (self.y_offset + 15), 224, 16, (0.25, 0.25, 0.25), 0, 5);
+
+	for(i = 1; i <= self.option_limit; i++) {
+		self.menu["toggle_" + i] = self create_shader("white", "TOP_RIGHT", "TOPCENTER", (self.x_offset + 11), ((self.y_offset + 4) + (i * 15)), 8, 8, (0.25, 0.25, 0.25), 0, 9);
+		self.menu["option_" + i] = self create_text("", self.font, self.font_scale, "TOP_LEFT", "TOPCENTER", (self.x_offset + 5), ((self.y_offset + 4) + (i * 15)), (0.75, 0.75, 0.75), 1, 10);
+		self.menu["submenu_icon_" + i] = self create_shader("hud_arrow_right", "TOP_RIGHT", "TOPCENTER", (self.x_offset + 223), ((self.y_offset + 4) + (i * 15)), 7, 7, (0.5, 0.5, 0.5), 0, 10);
+	}
+
+	self.hud_created = true;
+
+	self.menu["title"] set_text("Controls");
+	self.menu["option_1"] set_text("Open: ^3[{+speed_throw}] ^7and ^3[{+melee}]");
+	self.menu["option_2"] set_text("Scroll: ^3[{+speed_throw}] ^7and ^3[{+attack}]");
+	self.menu["option_3"] set_text("Select: ^3[{+activate}] ^7Back: ^3[{+melee}]");
+	self.menu["option_4"] set_text("Sliders: ^3[{+smoke}] ^7and ^3[{+frag}]");
+	self.menu["option_5"].alpha = 0;
+	self.menu["option_6"].alpha = 0;
+	self.menu["option_7"].alpha = 0;
+
+	self.menu["border"] set_shader("white", self.menu["border"].width, 78);
+	self.menu["background"] set_shader("white", self.menu["background"].width, 76);
+	self.menu["foreground"] set_shader("white", self.menu["foreground"].width, 61);
+
+	self.controls_menu_open = true;
+
+	wait 8;
+
+	if(self.controls_menu_open) {
+		close_controls_menu();
 	}
 }
 
@@ -270,21 +295,6 @@ input_manager() {
 	}
 }
 
-player_connect() {
-	level endon("game_ended");
-
-	for(;;) {
-		level waittill("connected", player);
-
-		player.access = set_variable(player isHost(), "Host",  "None");
-
-		if(player isHost()) {
-			player initial_variables();
-			player thread initialize_menu();
-		}
-	}
-}
-
 // Hud Functions
 
 open_menu() {
@@ -325,9 +335,9 @@ set_menu_visibility(opacity) {
 	if(opacity == 0) {
 		self.menu["border"].alpha = opacity;
 		self.menu["description"].alpha = opacity;
+		self.menu["slider"].alpha = opacity;
 		for(i = 1; i <= self.option_limit; i++) {
 			self.menu["toggle_" + i].alpha = opacity;
-			self.menu["slider_" + i].alpha = opacity;
 			self.menu["submenu_icon_" + i].alpha = opacity;
 		}
 	}
@@ -335,13 +345,13 @@ set_menu_visibility(opacity) {
 	self.menu["title"].alpha = opacity;
 	self.menu["separator_1"].alpha = opacity;
 	self.menu["separator_2"].alpha = opacity;
+	self.menu["slider_text"].alpha = opacity;
 
 	for(i = 1; i <= self.option_limit; i++) {
 		self.menu["option_" + i].alpha = opacity;
-		self.menu["slider_text_" + i].alpha = opacity;
 	}
 
-	waitframe();
+	wait 0.05;
 
 	self.menu["background"].alpha = opacity;
 	self.menu["foreground"].alpha = opacity;
@@ -501,17 +511,17 @@ update_element_positions() {
 
 	self.menu["description"].y = (self.y_offset + (self.option_limit * 17.5));
 
+	self.menu["slider_text"].x = (self.x_offset + 132.5);
+	self.menu["slider_text"].y = ((self.y_offset + 4) + (((self.cursor_index + 1) - self.scrolling_offset) * 15));
+
+	self.menu["slider"].x = self.x_offset;
+	self.menu["slider"].y = (self.y_offset + (((self.cursor_index + 1) - self.scrolling_offset) * 15));
+
 	for(i = 1; i <= self.option_limit; i++) {
 		self.menu["toggle_" + i].x = (self.x_offset + 11);
 		self.menu["toggle_" + i].y = ((self.y_offset + 4) + (i * 15));
 
-		self.menu["slider_" + i].x = self.x_offset;
-		self.menu["slider_" + i].y = (self.y_offset + (i * 15));
-
 		self.menu["option_" + i].y = ((self.y_offset + 4) + (i * 15));
-
-		self.menu["slider_text_" + i].x = (self.x_offset + 132.5);
-		self.menu["slider_text_" + i].y = ((self.y_offset + 4) + (i * 15));
 
 		self.menu["submenu_icon_" + i].x = (self.x_offset + 223);
 		self.menu["submenu_icon_" + i].y = ((self.y_offset + 4) + (i * 15));
@@ -609,46 +619,6 @@ in_array(array, item) {
 	return false;
 }
 
-clean_name(name) {
-	if(!isDefined(name) || name == "") {
-		return;
-	}
-
-	illegal = strTok("^A;^B;^F;^H;^I;^0;^1;^2;^3;^4;^5;^6;^7;^8;^9;^:", ";");
-	new_string = "";
-	for(a = 0; a < name.size; a++) {
-		if(a < (name.size - 1)) {
-			if(in_array(illegal, (name[a] + name[(a + 1)]))) {
-				a += 2;
-				if(a >= name.size) {
-					break;
-				}
-			}
-		}
-
-		if(isDefined(name[a]) && a < name.size) {
-			new_string += name[a];
-		}
-	}
-
-	return new_string;
-}
-
-get_name() {
-	name = self.name;
-	if(name[0] != "[") {
-		return name;
-	}
-
-	for(a = (name.size - 1); a >= 0; a--) {
-		if(name[a] == "]") {
-			break;
-		}
-	}
-
-	return getSubStr(name, (a + 1));
-}
-
 player_damage_callback(inflictor, attacker, damage, flags, death_reason, weapon, point, direction, hit_location, time_offset) {
 	self endon("disconnect");
 
@@ -678,8 +648,8 @@ array_contains(array_x, value_x) {
 }
 
 load_weapons(weapon_category) {
-	for(i = 0; i < self.syn["weapons"][weapon_category][0].size; i++) {
-		self add_option(self.syn["weapons"][weapon_category][1][i], undefined, ::give_weapon, self.syn["weapons"][weapon_category][0][i]);
+	for(i = 0; i < level.syn["weapons"][weapon_category][0].size; i++) {
+		self add_option(level.syn["weapons"][weapon_category][1][i], undefined, ::give_weapon, level.syn["weapons"][weapon_category][0][i]);
 	}
 }
 
@@ -757,7 +727,7 @@ add_toggle(text, description, command, variable, parameter_1, parameter_2) {
 	self.structure[self.structure.size] = option;
 }
 
-add_array(text, description, command, array, parameter_1, parameter_2, parameter_3) {
+add_array(text, description, command, array, show_options, parameter_1, parameter_2, parameter_3) {
 	option = spawnStruct();
 	option.text = text;
 	if(isDefined(description)) {
@@ -772,6 +742,11 @@ add_array(text, description, command, array, parameter_1, parameter_2, parameter
 		option.array = [];
 	} else {
 		option.array = array;
+	}
+	if(isDefined(show_options)) {
+		option.show_options = show_options;
+	} else {
+		option.show_options = false;
 	}
 	if(isDefined(parameter_1)) {
 		option.parameter_1 = parameter_1;
@@ -1000,12 +975,14 @@ scroll_slider(direction) {
 }
 
 set_options() {
+	self.menu["slider_text"] set_text("");
+	self.menu["slider"].alpha = 0;
+
 	for(i = 1; i <= self.option_limit; i++) {
 		self.menu["toggle_" + i].alpha = 0;
-		self.menu["slider_" + i].alpha = 0;
-		self.menu["option_" + i] set_text("");
-		self.menu["slider_text_" + i] set_text("");
 		self.menu["submenu_icon_" + i].alpha = 0;
+
+		self.menu["option_" + i] set_text("");
 	}
 
 	update_element_positions();
@@ -1050,18 +1027,25 @@ set_options() {
 					self.slider[(self.current_menu + "_" + x)] = set_variable(self.slider[(self.current_menu + "_" + x)] > (self.structure[x].array.size - 1), 0, (self.structure[x].array.size - 1));
 				}
 
-				slider_text = self.structure[x].array[self.slider[(self.current_menu + "_" + x)]] + " [" + (self.slider[(self.current_menu + "_" + x)] + 1) + "/" + self.structure[x].array.size + "]";
+				if(self.structure[x].show_options) {
+					slider_text = self.structure[x].array[self.slider[(self.current_menu + "_" + x)]] + " [" + (self.slider[(self.current_menu + "_" + x)] + 1) + "/" + self.structure[x].array.size + "]";
+				} else {
+					slider_text = self.structure[x].array[self.slider[(self.current_menu + "_" + x)]];
+				}
 
-				self.menu["slider_text_" + i] set_text(slider_text);
+				self.menu["slider_text"] set_text(slider_text);
 			} else if(isDefined(self.structure[x].increment) && (self.cursor_index) == x) {
+				if(!isDefined(self.slider[(self.current_menu + "_" + x)])) {
+					self.slider[(self.current_menu + "_" + x)] = 0;
+				}
 				value = abs((self.structure[x].minimum - self.structure[x].maximum)) / 224;
 				width = ceil((self.slider[(self.current_menu + "_" + x)] - self.structure[x].minimum) / value);
 
 				if(width >= 0) {
-					self.menu["slider_" + i] set_shader("white", int(width), 16);
+					self.menu["slider"] set_shader("white", int(width), 16);
 				} else {
-					self.menu["slider_" + i] set_shader("white", 0, 16);
-					self.menu["slider_" + i].alpha = 0;
+					self.menu["slider"] set_shader("white", 0, 16);
+					self.menu["slider"].alpha = 0;
 				}
 
 				if(!isDefined(self.slider[(self.current_menu + "_" + x)]) || self.slider[(self.current_menu + "_" + x)] < self.structure[x].minimum) {
@@ -1069,8 +1053,8 @@ set_options() {
 				}
 
 				slider_value = self.slider[(self.current_menu + "_" + x)];
-				self.menu["slider_text_" + i] set_text("" + slider_value);
-				self.menu["slider_" + i].alpha = 1;
+				self.menu["slider_text"] set_text("" + slider_value);
+				self.menu["slider"].alpha = 1;
 			}
 
 			if(isDefined(self.structure[x].command) && self.structure[x].command == ::new_menu) {
@@ -1165,7 +1149,7 @@ menu_option() {
 		case "All Players":
 			self add_menu(menu);
 
-			foreach(player in level.players){
+			foreach(player in level.players) {
 				self add_option(player.name, undefined, ::new_menu, "Player Option");
 			}
 
@@ -1200,16 +1184,16 @@ menu_option() {
 		case "Give Perks":
 			self add_menu(menu);
 
-			for(i = 0; i < self.syn["perks"][0].size; i++) {
-				self add_option(self.syn["perks"][1][i], undefined, ::give_perk, self.syn["perks"][0][i], 0);
+			for(i = 0; i < level.syn["perks"][0].size; i++) {
+				self add_option(level.syn["perks"][1][i], undefined, ::give_perk, level.syn["perks"][0][i], 0);
 			}
 
 			break;
 		case "Take Perks":
 			self add_menu(menu);
 
-			for(i = 0; i < self.syn["perks"][0].size; i++) {
-				self add_option(self.syn["perks"][1][i], undefined, ::take_perk, self.syn["perks"][0][i]);
+			for(i = 0; i < level.syn["perks"][0].size; i++) {
+				self add_option(level.syn["perks"][1][i], undefined, ::take_perk, level.syn["perks"][0][i]);
 			}
 
 			break;
@@ -1218,16 +1202,16 @@ menu_option() {
 
 			self add_option("None", undefined, ::set_vision, "");
 
-			for(i = 0; i < self.syn["visions"][0].size; i++) {
-				self add_option(self.syn["visions"][1][i], undefined, ::set_vision, self.syn["visions"][0][i]);
+			for(i = 0; i < level.syn["visions"][0].size; i++) {
+				self add_option(level.syn["visions"][1][i], undefined, ::set_vision, level.syn["visions"][0][i]);
 			}
 
 			break;
 		case "Give Killstreaks":
 			self add_menu(menu);
 
-			for(i = 0; i < self.syn["killstreaks"][0].size; i++) {
-				self add_option(self.syn["killstreaks"][1][i], undefined, ::give_killstreak, self.syn["killstreaks"][0][i], self.syn["killstreaks"][2][i]);
+			for(i = 0; i < level.syn["killstreaks"][0].size; i++) {
+				self add_option(level.syn["killstreaks"][1][i], undefined, ::give_killstreak, level.syn["killstreaks"][0][i], level.syn["killstreaks"][2][i]);
 			}
 
 			break;
@@ -1251,8 +1235,8 @@ menu_option() {
 		case "Give Weapons":
 			self add_menu(menu);
 
-			for(i = 0; i < self.syn["weapons"]["category"][1].size; i++) {
-				self add_option(self.syn["weapons"]["category"][1][i], undefined, ::new_menu, self.syn["weapons"]["category"][1][i]);
+			for(i = 0; i < level.syn["weapons"]["category"][1].size; i++) {
+				self add_option(level.syn["weapons"]["category"][1][i], undefined, ::new_menu, level.syn["weapons"]["category"][1][i]);
 			}
 
 			break;
@@ -1352,115 +1336,14 @@ menu_option() {
 	}
 }
 
-player_option(menu, player) {
-	if(!isDefined(menu) || !isDefined(player) || !isPlayer(player)) {
-		menu = "Error";
-	}
-
-	switch (menu) {
-		case "Player Option":
-			self add_menu(clean_name(player get_name()));
-			break;
-		case "Error":
-			self add_menu();
-			self add_option("Oops, Something Went Wrong!", "Condition: Undefined");
-			break;
-		default:
-			error = true;
-			if(error) {
-				self add_menu("Critical Error");
-				self add_option("Oops, Something Went Wrong!", "Condition: Menu Index");
-			}
-			break;
-	}
-}
-
-// Menu Options
-
-iPrintString(string) {
-	if(!isDefined(self.syn["string"])) {
-		self.syn["string"] = self create_text(string, "default", 1.5, "center", "top", 0, -100, (1, 1, 1), 1, 9999, false);
-	} else {
-		self.syn["string"] set_text(string);
-	}
-	self.syn["string"] notify("stop_hud_fade");
-	self.syn["string"].alpha = 1;
-	self.syn["string"] setText(string);
-	self.syn["string"] thread fade_hud(0, 2.5);
-}
-
-fade_hud(alpha, time) {
-	self endon("stop_hud_fade");
-	self fadeOverTime(time);
-	self.alpha = alpha;
-	wait time;
-}
-
-modify_menu_position(offset, axis) {
-	if(axis == "x") {
-		self.x_offset = 175 + offset;
-	} else {
-		self.y_offset = 160 + offset;
-	}
-	self close_menu();
-	self open_menu();
-}
-
-set_menu_rainbow() {
-	if(!isString(self.color_theme)) {
-		self.color_theme = "rainbow";
-		self.menu["border"] thread start_rainbow();
-		self.menu["separator_1"] thread start_rainbow();
-		self.menu["separator_2"] thread start_rainbow();
-		self.menu["border"].color = self.color_theme;
-		self.menu["separator_1"].color = self.color_theme;
-		self.menu["separator_2"].color = self.color_theme;
-	}
-}
-
-set_menu_color(value, color) {
-	if(color == "Red") {
-		self.menu_color_red = value;
-		iPrintln(color + " Changed to " + value);
-	} else if(color == "Green") {
-		self.menu_color_green = value;
-		iPrintln(color + " Changed to " + value);
-	} else if(color == "Blue") {
-		self.menu_color_blue = value;
-		iPrintln(color + " Changed to " + value);
-	} else {
-		iPrintln(value + " | " + color);
-	}
-	self.color_theme = (self.menu_color_red / 255, self.menu_color_green / 255, self.menu_color_blue / 255);
-	self.menu["border"] notify("stop_rainbow");
-	self.menu["separator_1"] notify("stop_rainbow");
-	self.menu["separator_2"] notify("stop_rainbow");
-	self.menu["border"].rainbow_enabled = false;
-	self.menu["separator_1"].rainbow_enabled = false;
-	self.menu["separator_2"].rainbow_enabled = false;
-	self.menu["border"].color = self.color_theme;
-	self.menu["separator_1"].color = self.color_theme;
-	self.menu["separator_2"].color = self.color_theme;
-}
-
-hide_ui() {
-	self.hide_ui = !return_toggle(self.hide_ui);
-	setDvar("cg_draw2d", !self.hide_ui);
-}
-
-hide_weapon() {
-	self.hide_weapon = !return_toggle(self.hide_weapon);
-	setDvar("cg_drawgun", !self.hide_weapon);
-}
-
 // Basic Options
 
 god_mode() {
 	self.god_mode = !return_toggle(self.god_mode);
 	if(self.god_mode) {
-		iPrintString("God Mode [^2ON^7]");
+		self iPrintString("God Mode [^2ON^7]");
 	} else {
-		iPrintString("God Mode [^1OFF^7]");
+		self iPrintString("God Mode [^1OFF^7]");
 	}
 }
 
@@ -1470,7 +1353,7 @@ frag_no_clip() {
 
 	if(!isDefined(self.frag_no_clip)) {
 		self.frag_no_clip = true;
-		iPrintString("Frag No Clip [^2ON^7], Press ^3[{+frag}]^7 to Enter and ^3[{+melee}]^7 to Exit");
+		self iPrintString("Frag No Clip [^2ON^7], Press ^3[{+frag}]^7 to Enter and ^3[{+melee}]^7 to Exit");
 		while (isDefined(self.frag_no_clip)) {
 			if(self fragButtonPressed()) {
 				if(!isDefined(self.frag_no_clip_loop)) {
@@ -1481,7 +1364,7 @@ frag_no_clip() {
 		}
 	} else {
 		self.frag_no_clip = undefined;
-		iPrintString("Frag No Clip [^1OFF^7]");
+		self iPrintString("Frag No Clip [^1OFF^7]");
 	}
 }
 
@@ -1530,10 +1413,10 @@ frag_no_clip_loop() {
 infinite_ammo() {
 	self.infinite_ammo = !return_toggle(self.infinite_ammo);
 	if(self.infinite_ammo) {
-		iPrintString("Infinite Ammo [^2ON^7]");
+		self iPrintString("Infinite Ammo [^2ON^7]");
 		self thread infinite_ammo_loop();
 	} else {
-		iPrintString("Infinite Ammo [^1OFF^7]");
+		self iPrintString("Infinite Ammo [^1OFF^7]");
 		self notify("stop_infinite_ammo");
 	}
 }
@@ -1556,10 +1439,10 @@ infinite_ammo_loop() {
 forge_mode() {
 	self.forge_mode = !return_toggle(self.forge_mode);
 	if(self.forge_mode) {
-		iPrintString("Forge Mode [^2ON^7], Press ^3[{+speed_throw}]^7 to Pick Up/Drop Objects");
+		self iPrintString("Forge Mode [^2ON^7], Press ^3[{+speed_throw}]^7 to Pick Up/Drop Objects");
 		self thread forge_mode_loop();
 	} else {
-		iPrintString("Forge Mode [^1OFF^7]");
+		self iPrintString("Forge Mode [^1OFF^7]");
 		self notify("stop_forge_mode");
 	}
 }
@@ -1620,11 +1503,11 @@ set_gravity(value) {
 fullbright() {
 	self.fullbright = !return_toggle(self.fullbright);
 	if(self.fullbright) {
-		iPrintString("Fullbright [^2ON^7]");
+		self iPrintString("Fullbright [^2ON^7]");
 		setDvar("r_fullbright", 1);
 		wait 0.01;
 	} else {
-		iPrintString("Fullbright [^1OFF^7]");
+		self iPrintString("Fullbright [^1OFF^7]");
 		setDvar("r_fullbright", 0);
 		wait 0.01;
 	}
@@ -1633,10 +1516,10 @@ fullbright() {
 third_person() {
 	self.third_person = !return_toggle(self.third_person);
 	if(self.third_person) {
-		iPrintString("Third Person [^2ON^7]");
+		self iPrintString("Third Person [^2ON^7]");
 		setDvar("camera_thirdPerson", 1);
 	} else {
-		iPrintString("Third Person [^1OFF^7]");
+		self iPrintString("Third Person [^1OFF^7]");
 		setDvar("camera_thirdPerson", 0);
 	}
 }
@@ -1649,8 +1532,71 @@ set_vision(vision) {
 
 // Player Options
 
+player_option(menu, player) {
+	if(!isDefined(menu) || !isDefined(player) || !isPlayer(player)) {
+		menu = "Error";
+	}
+
+	switch (menu) {
+		case "Player Option":
+			self add_menu(clean_name(player get_name()));
+			break;
+		case "Error":
+			self add_menu();
+			self add_option("Oops, Something Went Wrong!", "Condition: Undefined");
+			break;
+		default:
+			error = true;
+			if(error) {
+				self add_menu("Critical Error");
+				self add_option("Oops, Something Went Wrong!", "Condition: Menu Index");
+			}
+			break;
+	}
+}
+
+get_name() {
+	name = self.name;
+	if(name[0] != "[") {
+		return name;
+	}
+
+	for(a = (name.size - 1); a >= 0; a--) {
+		if(name[a] == "]") {
+			break;
+		}
+	}
+
+	return getSubStr(name, (a + 1));
+}
+
+clean_name(name) {
+	if(!isDefined(name) || name == "") {
+		return;
+	}
+
+	illegal = strTok("^A;^B;^F;^H;^I;^0;^1;^2;^3;^4;^5;^6;^7;^8;^9;^:", ";");
+	new_string = "";
+	for(a = 0; a < name.size; a++) {
+		if(a < (name.size - 1)) {
+			if(in_array(illegal, (name[a] + name[(a + 1)]))) {
+				a += 2;
+				if(a >= name.size) {
+					break;
+				}
+			}
+		}
+
+		if(isDefined(name[a]) && a < name.size) {
+			new_string += name[a];
+		}
+	}
+
+	return new_string;
+}
+
 print_player_name(target) {
-	iPrintString(target);
+	self iPrintString(target);
 }
 
 commit_suicide(target) {
@@ -1675,13 +1621,13 @@ give_killstreak(streak, value) {
 // Perks
 
 give_all_perks() {
-	foreach(perk in self.syn["perks"][0]) {
+	foreach(perk in level.syn["perks"][0]) {
 		give_perk(perk);
 	}
 }
 
 take_all_perks() {
-	foreach(perk in self.syn["perks"][0]) {
+	foreach(perk in level.syn["perks"][0]) {
 		take_perk(perk);
 	}
 }
@@ -1696,11 +1642,91 @@ take_perk(perk) {
 	}
 }
 
+// Menu Options
+
+iPrintString(string) {
+	if(!isDefined(self.syn["string"])) {
+		self.syn["string"] = self create_text(string, "default", 1.5, "center", "top", 0, -100, (1, 1, 1), 1, 9999, false);
+	} else {
+		self.syn["string"] set_text(string);
+	}
+	self.syn["string"] notify("stop_hud_fade");
+	self.syn["string"].alpha = 1;
+	self.syn["string"] setText(string);
+	self.syn["string"] thread fade_hud(0, 2.5);
+}
+
+fade_hud(alpha, time) {
+	self endon("stop_hud_fade");
+	self fadeOverTime(time);
+	self.alpha = alpha;
+	wait time;
+}
+
+modify_menu_position(offset, axis) {
+	if(axis == "x") {
+		self.x_offset = 175 + offset;
+	} else {
+		self.y_offset = 160 + offset;
+	}
+	self close_menu();
+	self open_menu();
+}
+
+set_menu_rainbow() {
+	if(!isString(self.color_theme)) {
+		self.color_theme = "rainbow";
+		self.menu["border"] thread start_rainbow();
+		self.menu["separator_1"] thread start_rainbow();
+		self.menu["separator_2"] thread start_rainbow();
+		self.menu["border"].color = level.rainbow_color;
+		self.menu["separator_1"].color = level.rainbow_color;
+		self.menu["separator_2"].color = level.rainbow_color;
+	}
+}
+
+set_menu_color(value, color) {
+	if(color == "Red") {
+		self.menu_color_red = value;
+		self iPrintln(color + " Changed to " + value);
+	} else if(color == "Green") {
+		self.menu_color_green = value;
+		self iPrintln(color + " Changed to " + value);
+	} else if(color == "Blue") {
+		self.menu_color_blue = value;
+		self iPrintln(color + " Changed to " + value);
+	} else {
+		self iPrintln(value + " | " + color);
+	}
+
+	self.color_theme = (self.menu_color_red / 255, self.menu_color_green / 255, self.menu_color_blue / 255);
+
+	self.menu["border"] notify("stop_rainbow");
+	self.menu["separator_1"] notify("stop_rainbow");
+	self.menu["separator_2"] notify("stop_rainbow");
+	self.menu["border"].rainbow_enabled = false;
+	self.menu["separator_1"].rainbow_enabled = false;
+	self.menu["separator_2"].rainbow_enabled = false;
+	self.menu["border"].color = self.color_theme;
+	self.menu["separator_1"].color = self.color_theme;
+	self.menu["separator_2"].color = self.color_theme;
+}
+
+hide_ui() {
+	self.hide_ui = !return_toggle(self.hide_ui);
+	setDvar("cg_draw2d", !self.hide_ui);
+}
+
+hide_weapon() {
+	self.hide_weapon = !return_toggle(self.hide_weapon);
+	setDvar("cg_drawgun", !self.hide_weapon);
+}
+
 // Weapon Options
 
 get_category(weapon) {
-	foreach(weapon_category in self.syn["weapons"]["category"][0]) {
-		foreach(weapon_id in self.syn["weapons"][weapon_category][0]) {
+	foreach(weapon_category in level.syn["weapons"]["category"][0]) {
+		foreach(weapon_id in level.syn["weapons"][weapon_category][0]) {
 			if(weapon_id == weapon) {
 				return weapon_category;
 			}
@@ -1744,7 +1770,7 @@ equip_attachment(attachment) {
 	if(weapon_split.size > 1) {
 		for(i = 2; i < weapon_split.size; i++) {
 			if(isDefined(weapon_split[i]) && weapon_split[i] != "mp") {
-				if(array_contains(self.syn["attachments"][0], weapon_split[i])) {
+				if(array_contains(level.syn["attachments"][0], weapon_split[i])) {
 					if(!isDefined(weapon_attachment_1)) {
 						weapon_attachment_1 = weapon_split[i];
 					} else if(!isDefined(weapon_attachment_2)) {
@@ -1795,9 +1821,9 @@ get_weapon_attachments(weapon) {
 }
 
 get_attachment_name(attachment) {
-	for(i = 0; i < self.syn["attachments"][0].size; i++) {
-		if(attachment == self.syn["attachments"][0][i]) {
-			return self.syn["attachments"][1][i];
+	for(i = 0; i < level.syn["attachments"][0].size; i++) {
+		if(attachment == level.syn["attachments"][0][i]) {
+			return level.syn["attachments"][1][i];
 		}
 	}
 }
