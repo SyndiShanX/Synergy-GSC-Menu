@@ -19,6 +19,23 @@ init() {
 	level.rankedmatch = 1;
 }
 
+player_connect() {
+	level endon("game_ended");
+
+	for(;;) {
+	  level waittill("connected", player);
+
+	  if(isBot(player)) {
+	    return;
+	  }
+
+	  player.access = player isHost() ? "Host" : "None";
+
+	  player initial_variables();
+	  player thread initialize_menu();
+	}
+}
+
 initial_variables() {
 	self.in_menu = false;
 	self.hud_created = false;
@@ -48,103 +65,109 @@ initial_variables() {
 	self.description_height = 0;
 	self.previous_option = undefined;
 
-	level.bot_difficulty = "Recruit";
-
-	self.syn["visions"][0] = ["None", "AC-130", "AC-130 inverted", "Black & White", "Endgame", "Night", "Night Vision", "MP Intro", "MP Nuke Aftermath", "Sepia"];
-	self.syn["visions"][1] = ["", "ac130", "ac130_inverted", "missilecam", "end_game", "default_night", "default_night_mp", "mpintro", "mpnuke_aftermath", "sepia"];
-
-	self.syn["weapons"]["category"][0] = ["assault_rifles", "sub_machine_guns", "sniper_rifles", "light_machine_guns", "machine_pistols", "shotguns", "pistols", "launchers", "melee", "equipment"];
-	self.syn["weapons"]["category"][1] = ["Assault Rifles", "Sub Machine Guns", "Sniper Rifles", "Light Machine Guns", "Machine Pistols", "Shotguns", "Pistols", "Launchers", "Melee Weapons", "Equipment"];
-
-	// Weapons
-
-	self.syn["weapons"]["assault_rifles"][0] =     ["h2_m4_mp", "h2_famas_mp", "h2_scar_mp", "h2_cm901_mp", "h2_tavor_mp", "h2_fal_mp", "h2_m16_mp", "h2_g36c_mp", "h2_masada_mp", "h2_aac_mp", "h2_fn2000_mp", "h2_ak47_mp", "h2_iw5acr_mp"];
-	self.syn["weapons"]["sub_machine_guns"][0] =   ["h2_mp5k_mp", "h2_ump45_mp", "h2_mp5_mp", "h2_kriss_mp", "h2_p90_mp", "h2_pm9_mp", "h2_uzi_mp", "h2_mp7_mp", "h2_ak74u_mp"];
-	self.syn["weapons"]["sniper_rifles"][0] =      ["h2_cheytac_mp_cheytacscope", "h2_l118a_mp_l118ascope", "h2_barrett_mp_barrettscope", "h2_as50_mp_as50scope", "h2_d25s_mp_d25sscope", "h2_wa2000_mp_wa2000scope", "h2_usr_mp_usrscope", "h2_m21_mp_m21scope", "h2_msr_mp_msrscope", "h2_m40a3_mp_m40a3scope"];
-	self.syn["weapons"]["light_machine_guns"][0] = ["h2_sa80_mp", "h2_rpd_mp", "h2_pkm_mp", "h2_mg4_mp", "h2_aug_mp", "h2_m240_mp"];
-	self.syn["weapons"]["machine_pistols"][0] =    ["h2_fmg9_mp", "h2_pp2000_mp", "h2_glock_mp", "h2_beretta393_mp", "h2_tmp_mp"];
-	self.syn["weapons"]["shotguns"][0] =           ["h2_spas12_mp", "h2_aa12_mp", "h2_ksg_mp", "h2_striker_mp", "h2_ranger_mp", "h2_winchester1200_mp", "h2_m1014_mp", "h2_model1887_mp"];
-	self.syn["weapons"]["pistols"][0] =            ["h2_usp_mp", "h2_coltanaconda_mp", "h2_m9_mp", "h2_p226_mp", "h2_colt45_mp", "h2_deserteagle_mp", "h2_mp412_mp"];
-	self.syn["weapons"]["launchers"][0] =          ["h2_m320_mp", "at4_mp", "h2_m79_mp", "stinger_mp", "javelin_mp", "h2_rpg_mp"];
-	self.syn["weapons"]["melee"][0] =              ["h2_hatchet_mp", "h2_sickle_mp", "h2_shovel_mp", "h2_icepick_mp", "h2_karambit_mp"];
-
-	self.syn["weapons"]["assault_rifles"][1] =     ["M4A1", "Famas", "Scar-H", "CM901", "Tar-21", "FAL", "M16A4", "G36C", "ACR", "Honey Badger", "F2000", "AK-47", "ACR 6.8"];
-	self.syn["weapons"]["sub_machine_guns"][1] =   ["MP5K", "UMP45", "MP5", "Vector", "P90", "PP90M1", "Mini-Uzi", "MP7", "AK-74u"];
-	self.syn["weapons"]["sniper_rifles"][1] =      ["Intervention", "L118A", "Barret .50CAL", "AS50", "D25S", "WA2000", "USR", "M21", "MSR", "M40A3"];
-	self.syn["weapons"]["light_machine_guns"][1] = ["L86 LSW", "RPD", "PKM", "MG4", "AUG HBAR", "M240"];
-	self.syn["weapons"]["machine_pistols"][1] =    ["FMG9", "PP2000", "G18", "M93 Raffica", "TMP"];
-	self.syn["weapons"]["shotguns"][1] =           ["Spas-12", "AA-12", "KSG", "Striker", "Ranger", "W1200", "M1014", "Model 1887"];
-	self.syn["weapons"]["pistols"][1] =            ["USP .45", ".44 Magnum", "M9", "P226", "M1911", "Desert Eagle", "MP412"];
-	self.syn["weapons"]["launchers"][1] =          ["M320 GLM", "AT4", "Thumper", "FIM-92 Stinger", "FGM-148 Javelin", "RPG-7"];
-	self.syn["weapons"]["melee"][1] =              ["Hatchet", "Sickle", "Shovel", "Ice Pick", "Karambit"];
-
-	self.syn["weapons"]["equipment"][0] = ["h1_fraggrenade_mp", "h2_semtex_mp", "iw9_throwknife_mp", "h1_claymore_mp", "h1_c4_mp", "h1_flashgrenade_mp", "h1_concussiongrenade_mp", "h1_smokegrenade_mp"];
-	self.syn["weapons"]["equipment"][1] = ["Frag Grenade", "Semtex Grenade", "Throwing Knife", "Claymore", "C4", "Flash Grenade", "Concussion Grenade", "Smoke Grenade"];
-
-	// Attachments
-
-	self.syn["weapons"]["attachments"] = ["acog", "akimbo", "fastfire", "fmj", "foregrip", "gl_glpre", "heartbeat", "holo", "reflex", "silencerar", "silencerlmg", "silencerpistol", "silencershotgun", "silencersmg", "silencersniper", "tacknife", "thermal", "xmag"];
-	self.syn["weapons"]["assault_rifles"]["attachments"][0] =       ["gl_glpre", "reflex", "silencerar", "acog", "fmj", "holo", "thermal", "xmag", "heartbeat"];
-	self.syn["weapons"]["assault_rifles"]["attachments"][1] =       ["Grenade Launcher", "Red Dot Sight", "Silencer", "Acog", "FMJ", "Holographic Sight", "Thermal", "Extended Mags", "Heartbeat Sensor"];
-	self.syn["weapons"]["sub_machine_guns"]["attachments"][0] =     ["fastfire", "reflex", "silencersmg", "acog", "fmj", "akimbo", "holo", "thermal", "xmag"];
-	self.syn["weapons"]["sub_machine_guns"]["attachments"][1] =     ["Rapid Fire", "Red Dot Sight", "Silencer", "Acog", "FMJ", "Akimbo", "Holographic Sight", "Thermal", "Extended Mags"];
-	self.syn["weapons"]["sniper_rifles"]["attachments"][0] =        ["silencersniper", "acog", "fmj", "thermal", "xmag", "heartbeat"];
-	self.syn["weapons"]["sniper_rifles"]["attachments"][1] =        ["Silencer (Sniper)", "Acog", "FMJ", "Thermal", "Extended Mags", "Heartbeat Sensor"];
-	self.syn["weapons"]["sniper_rifles_alt"]["attachments"][0] =    ["silencersniper", "acog", "fmj", "thermal", "xmag"];
-	self.syn["weapons"]["sniper_rifles_alt"]["attachments"][1] =    ["Silencer (Sniper)", "Acog", "FMJ", "Thermal", "Extended Mags"];
-	self.syn["weapons"]["light_machine_guns"]["attachments"][0] =   ["foregrip", "reflex", "silencerlmg", "acog", "fmj", "holo", "thermal", "xmag", "heartbeat"];
-	self.syn["weapons"]["light_machine_guns"]["attachments"][1] =   ["Foregrip", "Red Dot Sight", "Silencer", "Acog", "FMJ", "Holographic Sight", "Thermal", "Extended Mags", "Heartbeat Sensor"];
-	self.syn["weapons"]["machine_pistols"]["attachments"][0] =      ["reflex", "fmj", "silencerpistol", "akimbo", "holo", "xmag"];
-	self.syn["weapons"]["machine_pistols"]["attachments"][1] =      ["Red Dot Sight", "FMJ", "Silencer", "Akimbo", "Holographic Sight", "Extended Mags"];
-	self.syn["weapons"]["shotguns"]["attachments"][0] =             ["foregrip", "reflex", "silencershotgun", "fmj", "holo", "xmag"];
-	self.syn["weapons"]["shotguns"]["attachments"][1] =             ["Foregrip", "Red Dot Sight", "Silencer", "FMJ", "Holographic Sight", "Extended Mags"];
-	self.syn["weapons"]["shotguns_alt"]["attachments"][0] =         ["fmj", "akimbo"]; // Ranger, Model
-	self.syn["weapons"]["shotguns_alt"]["attachments"][1] =         ["FMJ", "Akimbo"];
-	self.syn["weapons"]["h2_ksg_mp"]["attachments"][0] =            ["reflex", "silencershotgun", "fmj", "xmag"]; // KSG
-	self.syn["weapons"]["h2_ksg_mp"]["attachments"][1] =            ["Red Dot Sight", "Silencer", "FMJ", "Extended Mags"];
-	self.syn["weapons"]["h2_winchester1200_mp"]["attachments"][0] = ["foregrip", "reflex", "silencershotgun", "fmj", "holo"]; // W1200
-	self.syn["weapons"]["h2_winchester1200_mp"]["attachments"][1] = ["Foregrip", "Red Dot Sight", "Silencer", "FMJ", "Holographic Sight"];
-	self.syn["weapons"]["pistols"]["attachments"][0] =              ["fmj", "silencerpistol", "akimbo", "tacknife", "xmag"];
-	self.syn["weapons"]["pistols"]["attachments"][1] =              ["FMJ", "Silencer", "Akimbo", "Tactical Knife", "Extended Mags"];
-	self.syn["weapons"]["pistols_alt"]["attachments"][0] =          ["fmj", "tacknife", "akimbo"]; //Magnum, Deagle, MP412
-	self.syn["weapons"]["pistols_alt"]["attachments"][1] =          ["FMJ", "Tactical Knife", "Akimbo"];
-
-	// Perks
-
-	//self.syn["perks"][0] = ["specialty_tacticalinsertion", "specialty_blastshield"];
-	//self.syn["perks"][1] = ["Tactical Insertion", "Blast Shield"];
-	self.syn["perks"][0] = ["specialty_bling", "specialty_radarimmune", "specialty_extendedmelee", "specialty_explosivedamage", "specialty_hardline", "specialty_pistoldeath", "specialty_lightweight", "specialty_longersprint", "specialty_heartbreaker", "specialty_onemanarmy", "specialty_scavenger", "specialty_localjammer", "specialty_detectexplosive", "specialty_fastreload", "specialty_bulletaccuracy", "specialty_bulletdamage"];
-	self.syn["perks"][1] = ["Bling", "Cold Blooded", "Commando", "Danger Close", "Hardline", "Last Stand", "Lightweight", "Marathon", "Ninja", "One Man Army", "Scavenger", "Scrambler", "Sitrep", "Sleight of Hand", "Steady Aim", "Stopping Power"];
-
-	self.syn["perks"][2] = ["specialty_secondarybling", "specialty_spygame", "specialty_falldamage", "specialty_dangerclose", "specialty_rollover", "specialty_laststandoffhand", "specialty_fastsprintrecovery", "specialty_fastmantle", "specialty_quieter", "specialty_omaquickchange", "specialty_extraammo", "specialty_delaymine", "specialty_selectivehearing", "specialty_quickdraw", "specialty_holdbreath", "specialty_armorpiercing"];
-	self.syn["perks"][3] = ["Bling Pro", "Cold Blooded Pro", "Commando Pro", "Danger Close Pro", "Hardline Pro", "Last Stand Pro", "Lightweight Pro", "Marathon Pro", "Ninja Pro", "One Man Army Pro", "Scavenger Pro", "Scrambler Pro", "Sitrep Pro", "Sleight of Hand Pro", "Steady Aim Pro", "Stopping Power Pro"];
-
-	// Killstreaks
-
-	self.syn["killstreaks"][0] = ["radar_mp", "airdrop_marker_mp", "airdrop_trap_mp", "counter_radar_mp", "sentry_mp", "predator_mp", "remote_sentry_mp", "airstrike_mp", "helicopter_mp", "harrier_airstrike_mp", "advanced_uav_mp", "airdrop_mega_marker_mp", "stealth_airstrike_mp", "ah6_mp", "pavelow_mp", "reaper_mp", "ac130_mp", "chopper_gunner_mp", "emp_mp", "nuke_mp"];
-	self.syn["killstreaks"][1] = ["UAV", "Care Package", "Airdrop Trap", "Counter-UAV", "Sentry Gun", "Predator Missile", "Remote Sentry", "Airstrike", "Helicopter", "Harrier Strike", "Advanced UAV", "Emergency Airdrop", "Stealth Bomber", "AH6 Overwatch", "Pavelow", "Reaper", "AC-130", "Chopper Gunner", "EMP", "Tactical Nuke"];
-
-	// Bullets
-
-	self.syn["bullets"][0] = ["ac130_25mm_mp", "ac130_40mm_mp", "ac130_105mm_mp", "remotemissile_projectile_mp"];
-	self.syn["bullets"][1] = ["AC-130 25mm", "AC-130 40mm", "AC-130 105mm", "Predator Missile"];
-
-	// Maps
-
-	self.syn["maps"][0] = ["convoy", "backlot", "bloc", "bog", "bog_summer", "broadcast", "carentan", "countdown", "crash", "crash_snow", "creek", "crossfire", "citystreets", "downpour", "farm_spring", "killhouse", "overgrown", "pipeline", "shipment", "showdown", "strike", "vacant", "cargoship", "vlobby_room"];
-	self.syn["maps"][1] = ["Ambush", "Backlot", "Bloc", "Bog", "Beach Bog", "Broadcast", "Chinatown", "Countdown", "Crash", "Winter Crash", "Creek", "Crossfire", "District", "Downpour", "Daybreak", "Killhouse", "Overgrown", "Pipeline", "Shipment", "Showdown", "Strike", "Vacant", "Wet Work", "Firing Range"];
-
-	self.syn["maps"][2] = ["afghan", "complex", "abandon", "derail", "estate", "favela", "fuel2", "highrise", "invasion", "checkpoint", "quarry", "rundown", "rust", "compact", "boneyard", "nightshift", "storm", "subbase", "terminal", "trailerpark", "underpass", "brecourt"];
-	self.syn["maps"][3] = ["Afghan", "Bailout", "Carnival", "Derail", "Estate", "Favela", "Fuel", "Highrise", "Invasion", "Karachi", "Quarry", "Rundown", "Rust", "Salvage", "Scrapyard", "Skidrow", "Storm", "Sub Base", "Terminal", "Trailer Park", "Underpass", "Wasteland"];
-
-	self.syn["maps"][4] = ["plaza2", "mogadishu", "bootleg", "dome", "courtyard_ss", "lambeth", "hardhat", "alpha", "bravo", "paris", "seatown", "underground"];
-	self.syn["maps"][5] = ["Arkaden", "Bakaara", "Bootleg", "Dome", "Erosion", "Fallen", "Hardhat", "Lockdown", "Mission", "Resistance", "Seatown", "Underground"];
-
-	self.syn["maps"][6] = ["airport", "cliffhanger", "contingency", "dcburning", "boneyard", "gulag", "oilrig", "estate", "dc_whitehouse"];
-	self.syn["maps"][7] = ["Airport", "Blizzard", "Contingency", "DC Burning", "Dumpsite", "Gulag", "Oilrig", "Safehouse", "Whiskey Hotel"];
-
 	if(self.pers["prestige"] == 10) {
 		self.set_10th_prestige = true;
+	}
+
+	if(!isDefined(level.arrays_defined)) {
+		level.bot_difficulty = "Recruit";
+
+		// Visions
+
+		level.syn["visions"][0] = ["None", "AC-130", "AC-130 inverted", "Black & White", "Endgame", "Night", "Night Vision", "MP Intro", "MP Nuke Aftermath", "Sepia"];
+		level.syn["visions"][1] = ["", "ac130", "ac130_inverted", "missilecam", "end_game", "default_night", "default_night_mp", "mpintro", "mpnuke_aftermath", "sepia"];
+
+		level.syn["weapons"]["category"][0] = ["assault_rifles", "sub_machine_guns", "sniper_rifles", "light_machine_guns", "machine_pistols", "shotguns", "pistols", "launchers", "melee", "equipment"];
+		level.syn["weapons"]["category"][1] = ["Assault Rifles", "Sub Machine Guns", "Sniper Rifles", "Light Machine Guns", "Machine Pistols", "Shotguns", "Pistols", "Launchers", "Melee Weapons", "Equipment"];
+
+		// Weapons
+
+		level.syn["weapons"]["assault_rifles"][0] =     ["h2_m4_mp", "h2_famas_mp", "h2_scar_mp", "h2_cm901_mp", "h2_tavor_mp", "h2_fal_mp", "h2_m16_mp", "h2_g36c_mp", "h2_masada_mp", "h2_aac_mp", "h2_fn2000_mp", "h2_ak47_mp", "h2_iw5acr_mp"];
+		level.syn["weapons"]["sub_machine_guns"][0] =   ["h2_mp5k_mp", "h2_ump45_mp", "h2_mp5_mp", "h2_kriss_mp", "h2_p90_mp", "h2_pm9_mp", "h2_uzi_mp", "h2_mp7_mp", "h2_ak74u_mp"];
+		level.syn["weapons"]["sniper_rifles"][0] =      ["h2_cheytac_mp_cheytacscope", "h2_l118a_mp_l118ascope", "h2_barrett_mp_barrettscope", "h2_as50_mp_as50scope", "h2_d25s_mp_d25sscope", "h2_wa2000_mp_wa2000scope", "h2_usr_mp_usrscope", "h2_m21_mp_m21scope", "h2_msr_mp_msrscope", "h2_m40a3_mp_m40a3scope"];
+		level.syn["weapons"]["light_machine_guns"][0] = ["h2_sa80_mp", "h2_rpd_mp", "h2_pkm_mp", "h2_mg4_mp", "h2_aug_mp", "h2_m240_mp"];
+		level.syn["weapons"]["machine_pistols"][0] =    ["h2_fmg9_mp", "h2_pp2000_mp", "h2_glock_mp", "h2_beretta393_mp", "h2_tmp_mp"];
+		level.syn["weapons"]["shotguns"][0] =           ["h2_spas12_mp", "h2_aa12_mp", "h2_ksg_mp", "h2_striker_mp", "h2_ranger_mp", "h2_winchester1200_mp", "h2_m1014_mp", "h2_model1887_mp"];
+		level.syn["weapons"]["pistols"][0] =            ["h2_usp_mp", "h2_coltanaconda_mp", "h2_m9_mp", "h2_p226_mp", "h2_colt45_mp", "h2_deserteagle_mp", "h2_mp412_mp"];
+		level.syn["weapons"]["launchers"][0] =          ["h2_m320_mp", "at4_mp", "h2_m79_mp", "stinger_mp", "javelin_mp", "h2_rpg_mp"];
+		level.syn["weapons"]["melee"][0] =              ["h2_hatchet_mp", "h2_sickle_mp", "h2_shovel_mp", "h2_icepick_mp", "h2_karambit_mp"];
+
+		level.syn["weapons"]["assault_rifles"][1] =     ["M4A1", "Famas", "Scar-H", "CM901", "Tar-21", "FAL", "M16A4", "G36C", "ACR", "Honey Badger", "F2000", "AK-47", "ACR 6.8"];
+		level.syn["weapons"]["sub_machine_guns"][1] =   ["MP5K", "UMP45", "MP5", "Vector", "P90", "PP90M1", "Mini-Uzi", "MP7", "AK-74u"];
+		level.syn["weapons"]["sniper_rifles"][1] =      ["Intervention", "L118A", "Barret .50CAL", "AS50", "D25S", "WA2000", "USR", "M21", "MSR", "M40A3"];
+		level.syn["weapons"]["light_machine_guns"][1] = ["L86 LSW", "RPD", "PKM", "MG4", "AUG HBAR", "M240"];
+		level.syn["weapons"]["machine_pistols"][1] =    ["FMG9", "PP2000", "G18", "M93 Raffica", "TMP"];
+		level.syn["weapons"]["shotguns"][1] =           ["Spas-12", "AA-12", "KSG", "Striker", "Ranger", "W1200", "M1014", "Model 1887"];
+		level.syn["weapons"]["pistols"][1] =            ["USP .45", ".44 Magnum", "M9", "P226", "M1911", "Desert Eagle", "MP412"];
+		level.syn["weapons"]["launchers"][1] =          ["M320 GLM", "AT4", "Thumper", "FIM-92 Stinger", "FGM-148 Javelin", "RPG-7"];
+		level.syn["weapons"]["melee"][1] =              ["Hatchet", "Sickle", "Shovel", "Ice Pick", "Karambit"];
+
+		level.syn["weapons"]["equipment"][0] = ["h1_fraggrenade_mp", "h2_semtex_mp", "iw9_throwknife_mp", "h1_claymore_mp", "h1_c4_mp", "h1_flashgrenade_mp", "h1_concussiongrenade_mp", "h1_smokegrenade_mp"];
+		level.syn["weapons"]["equipment"][1] = ["Frag Grenade", "Semtex Grenade", "Throwing Knife", "Claymore", "C4", "Flash Grenade", "Concussion Grenade", "Smoke Grenade"];
+
+		// Attachments
+
+		level.syn["weapons"]["attachments"] = ["acog", "akimbo", "fastfire", "fmj", "foregrip", "gl_glpre", "heartbeat", "holo", "reflex", "silencerar", "silencerlmg", "silencerpistol", "silencershotgun", "silencersmg", "silencersniper", "tacknife", "thermal", "xmag"];
+		level.syn["weapons"]["assault_rifles"]["attachments"][0] =       ["gl_glpre", "reflex", "silencerar", "acog", "fmj", "holo", "thermal", "xmag", "heartbeat"];
+		level.syn["weapons"]["assault_rifles"]["attachments"][1] =       ["Grenade Launcher", "Red Dot Sight", "Silencer", "Acog", "FMJ", "Holographic Sight", "Thermal", "Extended Mags", "Heartbeat Sensor"];
+		level.syn["weapons"]["sub_machine_guns"]["attachments"][0] =     ["fastfire", "reflex", "silencersmg", "acog", "fmj", "akimbo", "holo", "thermal", "xmag"];
+		level.syn["weapons"]["sub_machine_guns"]["attachments"][1] =     ["Rapid Fire", "Red Dot Sight", "Silencer", "Acog", "FMJ", "Akimbo", "Holographic Sight", "Thermal", "Extended Mags"];
+		level.syn["weapons"]["sniper_rifles"]["attachments"][0] =        ["silencersniper", "acog", "fmj", "thermal", "xmag", "heartbeat"];
+		level.syn["weapons"]["sniper_rifles"]["attachments"][1] =        ["Silencer (Sniper)", "Acog", "FMJ", "Thermal", "Extended Mags", "Heartbeat Sensor"];
+		level.syn["weapons"]["sniper_rifles_alt"]["attachments"][0] =    ["silencersniper", "acog", "fmj", "thermal", "xmag"];
+		level.syn["weapons"]["sniper_rifles_alt"]["attachments"][1] =    ["Silencer (Sniper)", "Acog", "FMJ", "Thermal", "Extended Mags"];
+		level.syn["weapons"]["light_machine_guns"]["attachments"][0] =   ["foregrip", "reflex", "silencerlmg", "acog", "fmj", "holo", "thermal", "xmag", "heartbeat"];
+		level.syn["weapons"]["light_machine_guns"]["attachments"][1] =   ["Foregrip", "Red Dot Sight", "Silencer", "Acog", "FMJ", "Holographic Sight", "Thermal", "Extended Mags", "Heartbeat Sensor"];
+		level.syn["weapons"]["machine_pistols"]["attachments"][0] =      ["reflex", "fmj", "silencerpistol", "akimbo", "holo", "xmag"];
+		level.syn["weapons"]["machine_pistols"]["attachments"][1] =      ["Red Dot Sight", "FMJ", "Silencer", "Akimbo", "Holographic Sight", "Extended Mags"];
+		level.syn["weapons"]["shotguns"]["attachments"][0] =             ["foregrip", "reflex", "silencershotgun", "fmj", "holo", "xmag"];
+		level.syn["weapons"]["shotguns"]["attachments"][1] =             ["Foregrip", "Red Dot Sight", "Silencer", "FMJ", "Holographic Sight", "Extended Mags"];
+		level.syn["weapons"]["shotguns_alt"]["attachments"][0] =         ["fmj", "akimbo"]; // Ranger, Model
+		level.syn["weapons"]["shotguns_alt"]["attachments"][1] =         ["FMJ", "Akimbo"];
+		level.syn["weapons"]["h2_ksg_mp"]["attachments"][0] =            ["reflex", "silencershotgun", "fmj", "xmag"]; // KSG
+		level.syn["weapons"]["h2_ksg_mp"]["attachments"][1] =            ["Red Dot Sight", "Silencer", "FMJ", "Extended Mags"];
+		level.syn["weapons"]["h2_winchester1200_mp"]["attachments"][0] = ["foregrip", "reflex", "silencershotgun", "fmj", "holo"]; // W1200
+		level.syn["weapons"]["h2_winchester1200_mp"]["attachments"][1] = ["Foregrip", "Red Dot Sight", "Silencer", "FMJ", "Holographic Sight"];
+		level.syn["weapons"]["pistols"]["attachments"][0] =              ["fmj", "silencerpistol", "akimbo", "tacknife", "xmag"];
+		level.syn["weapons"]["pistols"]["attachments"][1] =              ["FMJ", "Silencer", "Akimbo", "Tactical Knife", "Extended Mags"];
+		level.syn["weapons"]["pistols_alt"]["attachments"][0] =          ["fmj", "tacknife", "akimbo"]; //Magnum, Deagle, MP412
+		level.syn["weapons"]["pistols_alt"]["attachments"][1] =          ["FMJ", "Tactical Knife", "Akimbo"];
+
+		// Perks
+
+		//level.syn["perks"][0] = ["specialty_tacticalinsertion", "specialty_blastshield"];
+		//level.syn["perks"][1] = ["Tactical Insertion", "Blast Shield"];
+		level.syn["perks"][0] = ["specialty_bling", "specialty_radarimmune", "specialty_extendedmelee", "specialty_explosivedamage", "specialty_hardline", "specialty_pistoldeath", "specialty_lightweight", "specialty_longersprint", "specialty_heartbreaker", "specialty_onemanarmy", "specialty_scavenger", "specialty_localjammer", "specialty_detectexplosive", "specialty_fastreload", "specialty_bulletaccuracy", "specialty_bulletdamage"];
+		level.syn["perks"][1] = ["Bling", "Cold Blooded", "Commando", "Danger Close", "Hardline", "Last Stand", "Lightweight", "Marathon", "Ninja", "One Man Army", "Scavenger", "Scrambler", "Sitrep", "Sleight of Hand", "Steady Aim", "Stopping Power"];
+
+		level.syn["perks"][2] = ["specialty_secondarybling", "specialty_spygame", "specialty_falldamage", "specialty_dangerclose", "specialty_rollover", "specialty_laststandoffhand", "specialty_fastsprintrecovery", "specialty_fastmantle", "specialty_quieter", "specialty_omaquickchange", "specialty_extraammo", "specialty_delaymine", "specialty_selectivehearing", "specialty_quickdraw", "specialty_holdbreath", "specialty_armorpiercing"];
+		level.syn["perks"][3] = ["Bling Pro", "Cold Blooded Pro", "Commando Pro", "Danger Close Pro", "Hardline Pro", "Last Stand Pro", "Lightweight Pro", "Marathon Pro", "Ninja Pro", "One Man Army Pro", "Scavenger Pro", "Scrambler Pro", "Sitrep Pro", "Sleight of Hand Pro", "Steady Aim Pro", "Stopping Power Pro"];
+
+		// Killstreaks
+
+		level.syn["killstreaks"][0] = ["radar_mp", "airdrop_marker_mp", "airdrop_trap_mp", "counter_radar_mp", "sentry_mp", "predator_mp", "remote_sentry_mp", "airstrike_mp", "helicopter_mp", "harrier_airstrike_mp", "advanced_uav_mp", "airdrop_mega_marker_mp", "stealth_airstrike_mp", "ah6_mp", "pavelow_mp", "reaper_mp", "ac130_mp", "chopper_gunner_mp", "emp_mp", "nuke_mp"];
+		level.syn["killstreaks"][1] = ["UAV", "Care Package", "Airdrop Trap", "Counter-UAV", "Sentry Gun", "Predator Missile", "Remote Sentry", "Airstrike", "Helicopter", "Harrier Strike", "Advanced UAV", "Emergency Airdrop", "Stealth Bomber", "AH6 Overwatch", "Pavelow", "Reaper", "AC-130", "Chopper Gunner", "EMP", "Tactical Nuke"];
+
+		// Bullets
+
+		level.syn["bullets"][0] = ["ac130_25mm_mp", "ac130_40mm_mp", "ac130_105mm_mp", "remotemissile_projectile_mp"];
+		level.syn["bullets"][1] = ["AC-130 25mm", "AC-130 40mm", "AC-130 105mm", "Predator Missile"];
+
+		// Maps
+
+		level.syn["maps"][0] = ["convoy", "backlot", "bloc", "bog", "bog_summer", "broadcast", "carentan", "countdown", "crash", "crash_snow", "creek", "crossfire", "citystreets", "downpour", "farm_spring", "killhouse", "overgrown", "pipeline", "shipment", "showdown", "strike", "vacant", "cargoship", "vlobby_room"];
+		level.syn["maps"][1] = ["Ambush", "Backlot", "Bloc", "Bog", "Beach Bog", "Broadcast", "Chinatown", "Countdown", "Crash", "Winter Crash", "Creek", "Crossfire", "District", "Downpour", "Daybreak", "Killhouse", "Overgrown", "Pipeline", "Shipment", "Showdown", "Strike", "Vacant", "Wet Work", "Firing Range"];
+
+		level.syn["maps"][2] = ["afghan", "complex", "abandon", "derail", "estate", "favela", "fuel2", "highrise", "invasion", "checkpoint", "quarry", "rundown", "rust", "compact", "boneyard", "nightshift", "storm", "subbase", "terminal", "trailerpark", "underpass", "brecourt"];
+		level.syn["maps"][3] = ["Afghan", "Bailout", "Carnival", "Derail", "Estate", "Favela", "Fuel", "Highrise", "Invasion", "Karachi", "Quarry", "Rundown", "Rust", "Salvage", "Scrapyard", "Skidrow", "Storm", "Sub Base", "Terminal", "Trailer Park", "Underpass", "Wasteland"];
+
+		level.syn["maps"][4] = ["plaza2", "mogadishu", "bootleg", "dome", "courtyard_ss", "lambeth", "hardhat", "alpha", "bravo", "paris", "seatown", "underground"];
+		level.syn["maps"][5] = ["Arkaden", "Bakaara", "Bootleg", "Dome", "Erosion", "Fallen", "Hardhat", "Lockdown", "Mission", "Resistance", "Seatown", "Underground"];
+
+		level.syn["maps"][6] = ["airport", "cliffhanger", "contingency", "dcburning", "boneyard", "gulag", "oilrig", "estate", "dc_whitehouse"];
+		level.syn["maps"][7] = ["Airport", "Blizzard", "Contingency", "DC Burning", "Dumpsite", "Gulag", "Oilrig", "Safehouse", "Whiskey Hotel"];
+
+		level.arrays_defined = true;
 	}
 }
 
@@ -308,23 +331,6 @@ input_manager() {
 	    }
 	  }
 	  wait 0.05;
-	}
-}
-
-player_connect() {
-	level endon("game_ended");
-
-	for(;;) {
-	  level waittill("connected", player);
-
-	  if(isBot(player)) {
-	    return;
-	  }
-
-	  player.access = player isHost() ? "Host" : "None";
-
-	  player initial_variables();
-	  player thread initialize_menu();
 	}
 }
 
@@ -656,46 +662,6 @@ in_array(array, item) {
 	return false;
 }
 
-clean_name(name) {
-	if(!isDefined(name) || name == "") {
-	  return;
-	}
-
-	illegal = ["^A", "^B", "^F", "^H", "^I", "^0", "^1", "^2", "^3", "^4", "^5", "^6", "^7", "^8", "^9", "^:"];
-	new_string = "";
-	for(a = 0; a < name.size; a++) {
-	  if(a < (name.size - 1)) {
-	    if(in_array(illegal, (name[a] + name[(a + 1)]))) {
-	      a += 2;
-	      if(a >= name.size) {
-	        break;
-	      }
-	    }
-	  }
-
-	  if(isDefined(name[a]) && a < name.size) {
-	    new_string += name[a];
-	  }
-	}
-
-	return new_string;
-}
-
-get_name() {
-	name = self.name;
-	if(name[0] != "[") {
-	  return name;
-	}
-
-	for(a = (name.size - 1); a >= 0; a--) {
-	  if(name[a] == "]") {
-	    break;
-	  }
-	}
-
-	return getSubStr(name, (a + 1));
-}
-
 player_damage_callback(inflictor, attacker, damage, flags, death_reason, weapon, point, direction, hit_location, time_offset) {
 	self endon("disconnect");
 
@@ -707,11 +673,11 @@ player_damage_callback(inflictor, attacker, damage, flags, death_reason, weapon,
 }
 
 load_weapons(weapon_category) {
-	for(i = 0; i < self.syn["weapons"][weapon_category][0].size; i++) {
+	for(i = 0; i < level.syn["weapons"][weapon_category][0].size; i++) {
 		if(weapon_category == "equipment") {
-			self add_option(self.syn["weapons"][weapon_category][1][i], undefined, ::give_weapon, self.syn["weapons"][weapon_category][0][i]);
+			self add_option(level.syn["weapons"][weapon_category][1][i], undefined, ::give_weapon, level.syn["weapons"][weapon_category][0][i]);
 		} else {
-			self add_option(self.syn["weapons"][weapon_category][1][i], undefined, ::give_base_weapon, self.syn["weapons"][weapon_category][0][i]);
+			self add_option(level.syn["weapons"][weapon_category][1][i], undefined, ::give_base_weapon, level.syn["weapons"][weapon_category][0][i]);
 		}
 	}
 }
@@ -1219,8 +1185,8 @@ menu_option() {
 	  case "Give Killstreaks":
 	    self add_menu(menu);
 
-			for(i = 0; i < self.syn["killstreaks"][0].size; i++) {
-				self add_option(self.syn["killstreaks"][1][i], undefined, ::give_killstreak, self.syn["killstreaks"][0][i]);
+			for(i = 0; i < level.syn["killstreaks"][0].size; i++) {
+				self add_option(level.syn["killstreaks"][1][i], undefined, ::give_killstreak, level.syn["killstreaks"][0][i]);
 			}
 
 	    break;
@@ -1267,20 +1233,20 @@ menu_option() {
 		case "Change Map":
 			self add_menu(menu);
 
-			for(i = 0; i < self.syn["maps"][0].size; i++) {
-				self add_option(self.syn["maps"][1][i], undefined, ::change_map, self.syn["maps"][0][i], i);
+			for(i = 0; i < level.syn["maps"][0].size; i++) {
+				self add_option(level.syn["maps"][1][i], undefined, ::change_map, level.syn["maps"][0][i], i);
 			}
 
-			for(i = 0; i < self.syn["maps"][2].size; i++) {
-				self add_option(self.syn["maps"][3][i], undefined, ::change_map, self.syn["maps"][2][i], i);
+			for(i = 0; i < level.syn["maps"][2].size; i++) {
+				self add_option(level.syn["maps"][3][i], undefined, ::change_map, level.syn["maps"][2][i], i);
 			}
 
-			for(i = 0; i < self.syn["maps"][4].size; i++) {
-				self add_option(self.syn["maps"][5][i], undefined, ::change_map, self.syn["maps"][4][i], i);
+			for(i = 0; i < level.syn["maps"][4].size; i++) {
+				self add_option(level.syn["maps"][5][i], undefined, ::change_map, level.syn["maps"][4][i], i);
 			}
 
-			for(i = 0; i < self.syn["maps"][6].size; i++) {
-				self add_option(self.syn["maps"][7][i], undefined, ::change_map, self.syn["maps"][6][i], i);
+			for(i = 0; i < level.syn["maps"][6].size; i++) {
+				self add_option(level.syn["maps"][7][i], undefined, ::change_map, level.syn["maps"][6][i], i);
 			}
 
 			break;
@@ -1332,32 +1298,32 @@ menu_option() {
 	  case "Give Perks":
 	    self add_menu(menu);
 
-			for(i = 0; i < self.syn["perks"][2].size; i++) {
-				self add_option(self.syn["perks"][3][i], undefined, ::give_perk, self.syn["perks"][0][i], self.syn["perks"][2][i]);
+			for(i = 0; i < level.syn["perks"][2].size; i++) {
+				self add_option(level.syn["perks"][3][i], undefined, ::give_perk, level.syn["perks"][0][i], level.syn["perks"][2][i]);
 			}
 
 	    break;
 	  case "Take Perks":
 	    self add_menu(menu);
 
-			for(i = 0; i < self.syn["perks"][2].size; i++) {
-				self add_option(self.syn["perks"][3][i], undefined, ::take_perk, self.syn["perks"][0][i], self.syn["perks"][2][i]);
+			for(i = 0; i < level.syn["perks"][2].size; i++) {
+				self add_option(level.syn["perks"][3][i], undefined, ::take_perk, level.syn["perks"][0][i], level.syn["perks"][2][i]);
 			}
 
 	    break;
 	  case "Visions":
 	    self add_menu(menu);
 
-	    for(i = 0; i < self.syn["visions"][0].size; i++) {
-	      self add_option(self.syn["visions"][0][i], undefined, ::set_vision, self.syn["visions"][1][i]);
+	    for(i = 0; i < level.syn["visions"][0].size; i++) {
+	      self add_option(level.syn["visions"][0][i], undefined, ::set_vision, level.syn["visions"][1][i]);
 	    }
 
 	    break;
 	  case "Give Weapons":
 	    self add_menu(menu);
 
-			for(i = 0; i < self.syn["weapons"]["category"][1].size; i++) {
-				self add_option(self.syn["weapons"]["category"][1][i], undefined, ::new_menu, self.syn["weapons"]["category"][1][i]);
+			for(i = 0; i < level.syn["weapons"]["category"][1].size; i++) {
+				self add_option(level.syn["weapons"]["category"][1][i], undefined, ::new_menu, level.syn["weapons"]["category"][1][i]);
 			}
 
 	    break;
@@ -1394,8 +1360,8 @@ menu_option() {
 				category = get_category(weapon_name + "_mp");
 			}
 
-			for(i = 0; i < self.syn["weapons"][category]["attachments"][0].size; i++) {
-				self add_option(self.syn["weapons"][category]["attachments"][1][i], undefined, ::equip_attachment, self.syn["weapons"][category]["attachments"][0][i], category);
+			for(i = 0; i < level.syn["weapons"][category]["attachments"][0].size; i++) {
+				self add_option(level.syn["weapons"][category]["attachments"][1][i], undefined, ::equip_attachment, level.syn["weapons"][category]["attachments"][0][i], category);
 			}
 
 			break;
@@ -1409,8 +1375,8 @@ menu_option() {
 	  case "Magic Bullets":
 			self add_menu(menu);
 
-			for(i = 0; i < self.syn["bullets"][0].size; i++) {
-				self add_toggle(self.syn["bullets"][1][i], undefined, ::modify_bullet, self.bullet[i], self.syn["bullets"][0][i], i);
+			for(i = 0; i < level.syn["bullets"][0].size; i++) {
+				self add_toggle(level.syn["bullets"][1][i], undefined, ::modify_bullet, self.bullet[i], level.syn["bullets"][0][i], i);
 			}
 
 			break;
@@ -1468,29 +1434,6 @@ menu_option() {
 	    }
 
 	    self player_option(menu, self.selected_player);
-	    break;
-	}
-}
-
-player_option(menu, player) {
-	if(!isDefined(menu) || !isDefined(player) || !isPlayer(player)) {
-	  menu = "Error";
-	}
-
-	switch (menu) {
-	  case "Player Option":
-	    self add_menu(clean_name(player get_name()));
-	    break;
-	  case "Error":
-	    self add_menu();
-	    self add_option("Oops, Something Went Wrong!", "Condition: Undefined");
-	    break;
-	  default:
-	    error = true;
-	    if(error) {
-	      self add_menu("Critical Error");
-	      self add_option("Oops, Something Went Wrong!", "Condition: Menu Index");
-	    }
 	    break;
 	}
 }
@@ -1698,6 +1641,69 @@ end_game() {
 
 // Player Options
 
+player_option(menu, player) {
+	if(!isDefined(menu) || !isDefined(player) || !isPlayer(player)) {
+	  menu = "Error";
+	}
+
+	switch (menu) {
+	  case "Player Option":
+	    self add_menu(clean_name(player get_name()));
+	    break;
+	  case "Error":
+	    self add_menu();
+	    self add_option("Oops, Something Went Wrong!", "Condition: Undefined");
+	    break;
+	  default:
+	    error = true;
+	    if(error) {
+	      self add_menu("Critical Error");
+	      self add_option("Oops, Something Went Wrong!", "Condition: Menu Index");
+	    }
+	    break;
+	}
+}
+
+get_name() {
+	name = self.name;
+	if(name[0] != "[") {
+	  return name;
+	}
+
+	for(a = (name.size - 1); a >= 0; a--) {
+	  if(name[a] == "]") {
+	    break;
+	  }
+	}
+
+	return getSubStr(name, (a + 1));
+}
+
+clean_name(name) {
+	if(!isDefined(name) || name == "") {
+	  return;
+	}
+
+	illegal = ["^A", "^B", "^F", "^H", "^I", "^0", "^1", "^2", "^3", "^4", "^5", "^6", "^7", "^8", "^9", "^:"];
+	new_string = "";
+	for(a = 0; a < name.size; a++) {
+	  if(a < (name.size - 1)) {
+	    if(in_array(illegal, (name[a] + name[(a + 1)]))) {
+	      a += 2;
+	      if(a >= name.size) {
+	        break;
+	      }
+	    }
+	  }
+
+	  if(isDefined(name[a]) && a < name.size) {
+	    new_string += name[a];
+	  }
+	}
+
+	return new_string;
+}
+
 print_player_name(target) {
 	self iPrintString(target);
 }
@@ -1719,9 +1725,9 @@ give_killstreak(streak) {
 // Perks
 
 give_all_perks() {
-	for(i = 0; i < self.syn["perks"][0].size; i++) {
-		self giveperk(self.syn["perks"][0][i]);
-		self giveperk(self.syn["perks"][2][i]);
+	for(i = 0; i < level.syn["perks"][0].size; i++) {
+		self giveperk(level.syn["perks"][0][i]);
+		self giveperk(level.syn["perks"][2][i]);
 	}
 
 	wait 0.05;
@@ -1729,9 +1735,9 @@ give_all_perks() {
 }
 
 take_all_perks() {
-	for(i = 0; i < self.syn["perks"][0].size; i++) {
-		scripts\mp\utility_patches::_unsetperk_stub(self.syn["perks"][0][i]);
-		scripts\mp\utility_patches::_unsetperk_stub(self.syn["perks"][2][i]);
+	for(i = 0; i < level.syn["perks"][0].size; i++) {
+		scripts\mp\utility_patches::_unsetperk_stub(level.syn["perks"][0][i]);
+		scripts\mp\utility_patches::_unsetperk_stub(level.syn["perks"][2][i]);
 	}
 
 	wait 0.05;
@@ -1839,8 +1845,8 @@ hide_weapon() {
 // Weapon Options
 
 get_category(weapon) {
-	foreach(weapon_category in self.syn["weapons"]["category"][0]) {
-		foreach(weapon_id in self.syn["weapons"][weapon_category][0]) {
+	foreach(weapon_category in level.syn["weapons"]["category"][0]) {
+		foreach(weapon_id in level.syn["weapons"][weapon_category][0]) {
 			if(weapon_id == weapon) {
 				return weapon_category;
 			}
@@ -1944,7 +1950,7 @@ equip_camo(camo) {
 	weapon_attachment = undefined;
 
 	for(i = 3; i < weapon_split.size; i++) {
-		if(array_contains(self.syn["weapons"]["attachments"], weapon_split[i])) {
+		if(array_contains(level.syn["weapons"]["attachments"], weapon_split[i])) {
 			weapon_attachment = "_" + weapon_split[i];
 		} else if(weapon_split[i] == "gl" || weapon_split[i] == "glpre") {
 			weapon_attachment = "_gl_glpre";
@@ -2009,10 +2015,10 @@ drop_weapon() {
 modify_bullet(bullet, i) {
 	self.bullet[i] = !return_toggle(self.bullet[i]);
 	if(self.bullet[i]) {
-		self iPrintString(self.syn["bullets"][1][i] + " [^2ON^7]");
+		self iPrintString(level.syn["bullets"][1][i] + " [^2ON^7]");
 		self thread modify_bullet_loop(bullet);
 	} else {
-		self iPrintString(self.syn["bullets"][1][i] + " [^1OFF^7]");
+		self iPrintString(level.syn["bullets"][1][i] + " [^1OFF^7]");
 		self notify("stop_modify_bullet_loop");
 	}
 }
@@ -2155,7 +2161,7 @@ no_fog() {
 }
 
 change_map(map, i) {
-	self iPrintString("Changing Map to: " + self.syn["maps"][1][i]);
+	self iPrintString("Changing Map to: " + level.syn["maps"][1][i]);
 	wait 1;
 	setDvar("ui_mapname", "mp_" + map);
 	end_game();
