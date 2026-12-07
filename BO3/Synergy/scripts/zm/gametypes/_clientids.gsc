@@ -1581,7 +1581,7 @@ function menu_option() {
 			self add_toggle("Freeze Box", "Locks the Mystery Box, so it can't move", &freeze_box, level.syn_freeze_box);
 			self add_option("Open Doors", undefined, &open_doors);
 
-						if(self.syn_map_name == "shadows_of_evil") {
+			if(self.syn_map_name == "shadows_of_evil") {
 				self add_option("Turn Power On", undefined, &shock_all_electrics);
 			} else {
 				self add_option("Turn Power On", undefined, &power_on);
@@ -2746,37 +2746,42 @@ function get_power_trigger() {
 }
 
 function power_on() {
-	if(level flag::get("power_on") && level flag::get("all_power_on")) {
-		return;
-	}
-
+	if(!(level flag::get("power_on") && level flag::get("all_power_on"))) {
 		if(self.syn_map_name == "revelations") {
-		for(i = 1; i < 5; i++) {
-			level flag::set("power_on" + i);
-		}
-		level flag::set("all_power_on");
-		waittillFrameEnd;
+			for(i = 1; i < 5; i++) {
+				level flag::set("power_on" + i);
+			}
 
-		while(!level flag::get("apothicon_near_trap")) {
-			wait 0.1;
+			level flag::set("all_power_on");
+
+			wait 0.05;
+
+			while(!level flag::get("apothicon_near_trap")) {
+				wait 0.1;
+			}
+
+			trigger = struct::get("apothicon_trap_trig", "targetName");
+			trigger notify("trigger_activated", self);
+
+			return;
 		}
-		trigger = struct::get("apothicon_trap_trig", "targetName");
-		trigger notify("trigger_activated", self);
-		return;
-	}
-	if(self.syn_map_name == "shangri_la") {
-		directions = array("power_trigger_left", "power_trigger_right");
-		foreach(direction in directions) {
-			switch_trigger = getEnt("power_trigger_" + direction, "targetName");
-			switch_trigger notify("trigger", self);
+
+		if(self.syn_map_name == "shangri_la") {
+			directions = array("power_trigger_left", "power_trigger_right");
+
+			foreach(direction in directions) {
+				switch_trigger = getEnt("power_trigger_" + direction, "targetName");
+				switch_trigger notify("trigger", self);
+			}
+
+			return;
 		}
-		return;
-	}
 
 		trigger = get_power_trigger();
 
 		if(isDefined(trigger)) {
-		trigger notify("trigger", self);
+			trigger notify("trigger", self);
+		}
 	}
 }
 
@@ -2942,7 +2947,9 @@ function set_menu_color(value, color) {
 	} else {
 		self iPrintString(value + " | " + color);
 	}
+
 	self.syn_color_theme = (self.syn_menu_color_red / 255, self.syn_menu_color_green / 255, self.syn_menu_color_blue / 255);
+
 	self.menu["border"] notify("stop_rainbow");
 	self.menu["separator_1"] notify("stop_rainbow");
 	self.menu["separator_2"] notify("stop_rainbow");
@@ -3063,7 +3070,7 @@ function give_weapon(weapon, target) {
 				break;
 		}
 
-				target zm_weapons::weapon_give(weapon_object, undefined, undefined, undefined, true);
+		target zm_weapons::weapon_give(weapon_object, undefined, undefined, undefined, true);
 
 		if(isDefined(saved_weapon)) {
 			wait 0.5;
@@ -3077,12 +3084,14 @@ function give_weapon(weapon, target) {
 
 	target.syn_pack_weapon = false;
 	target.syn_force_unpack_weapon = undefined;
+
 	wait 0.5;
+
 	target giveStartAmmo(weapon_object);
 
-		wait 0.1;
+	wait 0.1;
 
-		if(isDefined(target.syn_saved_camo)) {
+	if(isDefined(target.syn_saved_camo)) {
 		target equip_camo(target.syn_saved_camo);
 	}
 }
@@ -3302,7 +3311,7 @@ function update_zombie_speed() {
 	self endon("stop_zombie_run_speed_loop");
 	level endon("game_ended");
 
-		while(self.syn_zombie_run_speed_loop) {
+	while(self.syn_zombie_run_speed_loop) {
 		foreach(zombie in get_zombies()) {
 			if((!isDefined(zombie.syn_set_speed) || zombie.syn_set_speed != level.syn_zombie_run_speed) && (isDefined(zombie.completed_emerging_into_playable_area) && zombie.completed_emerging_into_playable_area)) {
 				zombie.syn_set_speed = level.syn_zombie_run_speed;
@@ -3584,7 +3593,7 @@ function spawn_zombie(spawner) {
 function kill_all_zombies() {
 	level.zombie_total = 0;
 	foreach(zombie in get_zombies()) {
-		zombie doDamage(abs(zombie.health) + 999, (0, 0, 0));
+		zombie doDamage(abs(zombie.health) + 999, zombie.origin);
 		wait 0.05;
 	}
 }
@@ -3601,11 +3610,11 @@ function one_shot_zombies() {
 		level.syn_one_shot_zombies = true;
 		zombies = get_zombies();
 
-		while(!isDefined(zombies[0])){
+		while(!isDefined(zombies[0])) {
 			wait 0.05;
 		}
 
-				level.prev_health = zombies[0].maxHealth;
+		level.prev_health = zombies[0].maxHealth;
 
 		while(isDefined(level.syn_one_shot_zombies)) {
 			foreach(zombie in get_zombies()) {
