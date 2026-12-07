@@ -1266,7 +1266,7 @@ menu_option() {
 	  case "All Players":
 	    self add_menu(menu);
 
-	    foreach(player in level.players){
+	    foreach(player in level.players) {
 	      self add_option(player.name, undefined, ::new_menu, "Player Option");
 	    }
 
@@ -1514,26 +1514,28 @@ set_menu_rainbow() {
 	  self.menu["border"] thread start_rainbow();
 	  self.menu["separator_1"] thread start_rainbow();
 	  self.menu["separator_2"] thread start_rainbow();
-	  self.menu["border"].color = self.color_theme;
-	  self.menu["separator_1"].color = self.color_theme;
-	  self.menu["separator_2"].color = self.color_theme;
+	  self.menu["border"].color = level.rainbow_color;
+	  self.menu["separator_1"].color = level.rainbow_color;
+	  self.menu["separator_2"].color = level.rainbow_color;
 	}
 }
 
 set_menu_color(value, color) {
 	if(color == "Red") {
 	  self.menu_color_red = value;
-	  iPrintString(color + " Changed to " + value);
+	  self iPrintString(color + " Changed to " + value);
 	} else if(color == "Green") {
 	  self.menu_color_green = value;
-	  iPrintString(color + " Changed to " + value);
+	  self iPrintString(color + " Changed to " + value);
 	} else if(color == "Blue") {
 	  self.menu_color_blue = value;
-	  iPrintString(color + " Changed to " + value);
+	  self iPrintString(color + " Changed to " + value);
 	} else {
-	  iPrintString(value + " | " + color);
+	  self iPrintString(value + " | " + color);
 	}
+
 	self.color_theme = (self.menu_color_red / 255, self.menu_color_green / 255, self.menu_color_blue / 255);
+
 	self.menu["border"] notify("stop_rainbow");
 	self.menu["separator_1"] notify("stop_rainbow");
 	self.menu["separator_2"] notify("stop_rainbow");
@@ -1560,9 +1562,9 @@ hide_weapon() {
 god_mode() {
 	self.god_mode = !return_toggle(self.god_mode);
 	if(self.god_mode) {
-		iPrintString("God Mode [^2ON^7]");
+		self iPrintString("God Mode [^2ON^7]");
 	} else {
-		iPrintString("God Mode [^1OFF^7]");
+		self iPrintString("God Mode [^1OFF^7]");
 	}
 }
 
@@ -1571,9 +1573,9 @@ no_clip() {
 	executecommand("noclip");
 	wait 0.01;
 	if(self.no_clip) {
-		iPrintString("No Clip [^2ON^7]");
+		self iPrintString("No Clip [^2ON^7]");
 	} else {
-		iPrintString("No Clip [^1OFF^7]");
+		self iPrintString("No Clip [^1OFF^7]");
 	}
 }
 
@@ -1583,7 +1585,7 @@ frag_no_clip() {
 
 	if(!isDefined(self.frag_no_clip)) {
 		self.frag_no_clip = true;
-		iPrintString("Frag No Clip [^2ON^7], Press ^3[{+frag}]^7 to Enter and ^3[{+melee}]^7 to Exit");
+		self iPrintString("Frag No Clip [^2ON^7], Press ^3[{+frag}]^7 to Enter and ^3[{+melee}]^7 to Exit");
 		while (isDefined(self.frag_no_clip)) {
 			if(self fragButtonPressed()) {
 				if(!isDefined(self.frag_no_clip_loop)) {
@@ -1594,7 +1596,7 @@ frag_no_clip() {
 		}
 	} else {
 		self.frag_no_clip = undefined;
-		iPrintString("Frag No Clip [^1OFF^7]");
+		self iPrintString("Frag No Clip [^1OFF^7]");
 	}
 }
 
@@ -1645,19 +1647,19 @@ ufo_mode() {
 	executecommand("ufo");
 	wait 0.01;
 	if(self.ufo_mode) {
-		iPrintString("UFO Mode [^2ON^7]");
+		self iPrintString("UFO Mode [^2ON^7]");
 	} else {
-		iPrintString("UFO Mode [^1OFF^7]");
+		self iPrintString("UFO Mode [^1OFF^7]");
 	}
 }
 
 infinite_ammo() {
 	self.infinite_ammo = !return_toggle(self.infinite_ammo);
 	if(self.infinite_ammo) {
-		iPrintString("Infinite Ammo [^2ON^7]");
+		self iPrintString("Infinite Ammo [^2ON^7]");
 		self thread infinite_ammo_loop();
 	} else {
-		iPrintString("Infinite Ammo [^1OFF^7]");
+		self iPrintString("Infinite Ammo [^1OFF^7]");
 		self notify("stop_infinite_ammo");
 	}
 }
@@ -1714,11 +1716,11 @@ no_spread() {
 fullbright() {
 	self.fullbright = !return_toggle(self.fullbright);
 	if(self.fullbright) {
-		iPrintString("Fullbright [^2ON^7]");
+		self iPrintString("Fullbright [^2ON^7]");
 		setDvar("r_fullbright", 1);
 		wait 0.01;
 	} else {
-		iPrintString("Fullbright [^1OFF^7]");
+		self iPrintString("Fullbright [^1OFF^7]");
 		setDvar("r_fullbright", 0);
 		wait 0.01;
 	}
@@ -1727,10 +1729,10 @@ fullbright() {
 third_person() {
 	self.third_person = !return_toggle(self.third_person);
 	if(self.third_person) {
-		iPrintString("Third Person [^2ON^7]");
+		self iPrintString("Third Person [^2ON^7]");
 		setDvar("camera_thirdPerson", 1);
 	} else {
-		iPrintString("Third Person [^1OFF^7]");
+		self iPrintString("Third Person [^1OFF^7]");
 		setDvar("camera_thirdPerson", 0);
 	}
 }
@@ -1751,14 +1753,14 @@ super_jump() {
 			god_mode();
 			self.jump_god_mode = true;
 		}
-		iPrintString("Super Jump [^2ON^7]");
+		self iPrintString("Super Jump [^2ON^7]");
 	} else {
 		setDvar("jump_height", 39);
 		if(isDefined(self.jump_god_mode)) {
 			god_mode();
 			self.jump_god_mode = undefined;
 		}
-		iPrintString("Super Jump [^1OFF^7]");
+		self iPrintString("Super Jump [^1OFF^7]");
 	}
 }
 
@@ -1776,7 +1778,7 @@ end_game() {
 // Player Options
 
 print_player_name(target) {
-	iPrintString(target);
+	self iPrintString(target);
 }
 
 commit_suicide(target) {
@@ -1856,7 +1858,7 @@ give_base_weapon(weapon) {
 			self take_weapon(self getCurrentWeapon());
 		}
 
-		//iPrintString(weapon);
+		//self iPrintString(weapon);
 		if(weapon == "h1_junsho_mp_a") {
 			self give_weapon(weapon + "#akimbohidden_f#base");
 		} else {
@@ -1868,12 +1870,12 @@ give_base_weapon(weapon) {
 equip_attachment(attachment) {
 	weapon = getBaseWeaponName(self getCurrentWeapon()) + "_mp_a";
 	weapon_cosmetics = strtok(self getCurrentWeapon(), "#")[2];
-	//iPrintString(weapon_cosmetics);
+	//self iPrintString(weapon_cosmetics);
 	if(check_weapons(weapon)) {
 		weapon_attached = weapon + "#" + attachment + "#" + weapon_cosmetics;
 		self take_weapon(self getCurrentWeapon());
 		self give_weapon(weapon_attached);
-		//iPrintString(weapon_attached);
+		//self iPrintString(weapon_attached);
 	} else {
 		self switchToWeapon(weapon);
 	}
@@ -1883,11 +1885,11 @@ equip_kit(kit) {
 	weapon = getBaseWeaponName(self getCurrentWeapon()) + "_mp_a";
 	weapon_attachment = strtok(self getCurrentWeapon(), "#")[1];
 	weapon_camo = strtok(strtok(self getCurrentWeapon(), "#")[2], "_")[1];
-	//iPrintString(weapon);
+	//self iPrintString(weapon);
 	//wait 2;
-	//iPrintString(weapon_attachment);
+	//self iPrintString(weapon_attachment);
 	//wait 2;
-	//iPrintString(weapon_camo);
+	//self iPrintString(weapon_camo);
 	//wait 2;
 	wait 0.25;
 	if(check_weapons(weapon)) {
@@ -1896,7 +1898,7 @@ equip_kit(kit) {
 		} else {
 			weapon_kitted = weapon + "#" + weapon_attachment + "#" + kit;
 		}
-		//iPrintString(weapon_kitted);
+		//self iPrintString(weapon_kitted);
 		self take_weapon(self getCurrentWeapon());
 		self give_weapon(weapon_kitted);
 	} else {
@@ -1913,7 +1915,7 @@ equip_camo(camo) {
 	} else if(int(camo) > 9 && int(camo) < 100) {
 		camo = "0" + camo;
 	}
-	//iPrintString(camo);
+	//self iPrintString(camo);
 	weapon_painted = weapon + "#" + weapon_attachment + "#" + weapon_kit + "_camo" + camo;
 	if(check_weapons(weapon_painted)) {
 		self take_weapon(self getCurrentWeapon());
@@ -1927,10 +1929,10 @@ equip_camo(camo) {
 cycle_camos() {
 	self.cycle_camos = !return_toggle(self.cycle_camos);
 	if(self.cycle_camos) {
-		iPrintString("Cycle Camos [^2ON^7]");
+		self iPrintString("Cycle Camos [^2ON^7]");
 		self thread cycle_camos_loop();
 	} else {
-		iPrintString("Cycle Camos [^1OFF^7]");
+		self iPrintString("Cycle Camos [^1OFF^7]");
 		self notify("stop_cycle_camos");
 	}
 }
@@ -1995,7 +1997,7 @@ set_colored_classes() {
 		for(i = 0; i < 5; i++) {
 			self setplayerdata(getstatsgroup_private(), "privateMatchCustomClasses", i, "name", "^:" + self getplayerdata(common_scripts\utility::getstatsgroup_private(), "privateMatchCustomClasses", i, "name"));
 		}
-		iPrintString("Colored Classes Set");
+		self iPrintString("Colored Classes Set");
 	}
 }
 
@@ -2056,7 +2058,7 @@ set_challenges() { // Retropack
 
 	self notify("stop_updating_status");
 
-	iPrintString("Unlock All Completed");
+	self iPrintString("Unlock All Completed");
 	self.god_mode = false;
 
 	setDvar("xblive_privatematch", 1);
@@ -2080,7 +2082,7 @@ set_rank(value) {
 
 	self maps\mp\gametypes\_rank::giverankxp(undefined, rank_xp, undefined, undefined, false);
 	self maps\mp\gametypes\_persistence::statset("experience", rank_xp);
-	iPrintString(self.name + "^7's Level set to " + (value + 1));
+	self iPrintString(self.name + "^7's Level set to " + (value + 1));
 }
 
 set_prestige(value) {
@@ -2091,7 +2093,7 @@ set_prestige(value) {
 	}
 
 	self maps\mp\gametypes\_persistence::statset("prestige", value);
-	iPrintString(self.name + "^7's Prestige set to " + value);
+	self iPrintString(self.name + "^7's Prestige set to " + value);
 }
 
 // Map Options
@@ -2099,16 +2101,16 @@ set_prestige(value) {
 no_fog() {
 	self.no_fog = !return_toggle(self.no_fog);
 	if(self.no_fog) {
-		iPrintString("No Fog [^2ON^7]");
+		self iPrintString("No Fog [^2ON^7]");
 		setDvar("r_fog", 0);
 	} else {
-		iPrintString("No Fog [^1OFF^7]");
+		self iPrintString("No Fog [^1OFF^7]");
 		setDvar("r_fog", 1);
 	}
 }
 
 change_map(map, i) {
-	iPrintString("Changing Map to: " + self.syn["maps"][1][i]);
+	self iPrintString("Changing Map to: " + self.syn["maps"][1][i]);
 	wait 1;
 	setDvar("ui_mapname", "mp_" + map);
 	end_game();
@@ -2118,11 +2120,11 @@ change_map(map, i) {
 
 set_difficulty(difficulty) {
 	level.bot_difficulty = difficulty;
-	iPrintString(level.bot_difficulty);
+	self iPrintString(level.bot_difficulty);
 }
 
 get_difficulty(target) {
-	iPrintString(target.difficulty);
+	self iPrintString(target.difficulty);
 }
 
 spawn_friendly_bot() {

@@ -1032,6 +1032,183 @@ menu_option() {
 	}
 }
 
+// Basic Options
+
+god_mode() {
+	self.god_mode = !return_toggle(self.god_mode);
+	executeCommand("god");
+	wait 0.01;
+	if(self.god_mode) {
+		self iPrintString("God Mode [^2ON^7]");
+	} else {
+		self iPrintString("God Mode [^1OFF^7]");
+	}
+}
+
+no_clip() {
+	self.no_clip = !return_toggle(self.no_clip);
+	executecommand("noclip");
+	wait 0.01;
+	if(self.no_clip) {
+		self iPrintString("No Clip [^2ON^7]");
+	} else {
+		self iPrintString("No Clip [^1OFF^7]");
+	}
+}
+
+frag_no_clip() {
+	self endon("disconnect");
+	self endon("game_ended");
+
+	if(!isDefined(self.frag_no_clip)) {
+		self.frag_no_clip = true;
+		self iPrintString("Frag No Clip [^2ON^7], Press ^3[{+frag}]^7 to Enter and ^3[{+melee}]^7 to Exit");
+		while (isDefined(self.frag_no_clip)) {
+			if(self fragButtonPressed()) {
+				if(!isDefined(self.frag_no_clip_loop)) {
+					self thread frag_no_clip_loop();
+				}
+			}
+			wait 0.05;
+		}
+	} else {
+		self.frag_no_clip = undefined;
+		self iPrintString("Frag No Clip [^1OFF^7]");
+	}
+}
+
+frag_no_clip_loop() {
+	self endon("disconnect");
+	self endon("noclip_end");
+
+	self disableWeapons();
+	self disableOffHandWeapons();
+	self.frag_no_clip_loop = true;
+
+	clip = spawn("script_origin", self.origin);
+	self playerLinkTo(clip);
+	if(!isDefined(self.god_mode) || !self.god_mode) {
+		executeCommand("god");
+		wait 0.01;
+		self iPrintString("");
+		self.temp_god_mode = true;
+	}
+
+	while (true) {
+		vec = anglesToForward(self getPlayerAngles());
+		end = (vec[0] * 60, vec[1] * 60, vec[2] * 60);
+		if(self attackButtonPressed()) {
+			clip.origin = clip.origin + end;
+		}
+		if(self adsButtonPressed()) {
+			clip.origin = clip.origin - end;
+		}
+		if(self meleeButtonPressed()) {
+			break;
+		}
+		wait 0.05;
+	}
+
+	clip delete();
+	self enableWeapons();
+	self enableOffhandWeapons();
+
+	if(isDefined(self.temp_god_mode)) {
+		executeCommand("god");
+		wait 0.01;
+		self iPrintString("");
+		self.temp_god_mode = undefined;
+	}
+
+	self.frag_no_clip_loop = undefined;
+}
+
+ufo_mode() {
+	self.ufo_mode = !return_toggle(self.ufo_mode);
+	executecommand("ufo");
+	wait 0.01;
+	if(self.ufo_mode) {
+		self iPrintString("UFO Mode [^2ON^7]");
+	} else {
+		self iPrintString("UFO Mode [^1OFF^7]");
+	}
+}
+
+infinite_ammo() {
+	self.infinite_ammo = !return_toggle(self.infinite_ammo);
+	if(self.infinite_ammo) {
+		self iPrintString("Infinite Ammo [^2ON^7]");
+		self thread infinite_ammo_loop();
+	} else {
+		self iPrintString("Infinite Ammo [^1OFF^7]");
+		self notify("stop_infinite_ammo");
+	}
+}
+
+infinite_ammo_loop() {
+	self endon("stop_infinite_ammo");
+	self endon("game_ended");
+
+	for(;;) {
+		self setWeaponAmmoClip(self getCurrentWeapon(), 999);
+		self setWeaponAmmoClip(self getCurrentWeapon(), 999, "left");
+		self setWeaponAmmoClip(self getCurrentWeapon(), 999, "right");
+		wait 0.1;
+	}
+}
+
+// Fun Options
+
+fullbright() {
+	self.fullbright = !return_toggle(self.fullbright);
+	if(self.fullbright) {
+		self iPrintString("Fullbright [^2ON^7]");
+		executeCommand("r_fullbright 1");
+		wait 0.01;
+	} else {
+		self iPrintString("Fullbright [^1OFF^7]");
+		executeCommand("r_fullbright 0");
+		wait 0.01;
+	}
+}
+
+super_jump() {
+	self.super_jump = !return_toggle(self.super_jump);
+	if(self.super_jump) {
+		executecommand("jump_height 999");
+		if(!isDefined(self.god_mode) || !self.god_mode) {
+			god_mode();
+			wait 0.01;
+			self iPrintString("");
+			self.jump_god_mode = true;
+		}
+		self iPrintString("Super Jump [^2ON^7]");
+	} else {
+		executecommand("jump_height 39");
+		if(isDefined(self.jump_god_mode)) {
+			god_mode();
+			wait 0.01;
+			self iPrintString("");
+			self.jump_god_mode = undefined;
+		}
+		self iPrintString("Super Jump [^1OFF^7]");
+	}
+}
+
+set_speed(value) {
+	executeCommand("g_speed " + value);
+}
+
+set_timescale(value) {
+	executeCommand("timescale " + value);
+}
+
+set_vision(vision) {
+	self visionSetNakedForPlayer("", 0.1);
+	wait 0.25;
+	self visionSetNakedForPlayer(vision, 0.1);
+}
+
 // Menu Options
 
 iPrintString(string) {
@@ -1069,26 +1246,28 @@ set_menu_rainbow() {
 	  self.menu["border"] thread start_rainbow();
 	  self.menu["separator_1"] thread start_rainbow();
 	  self.menu["separator_2"] thread start_rainbow();
-	  self.menu["border"].color = self.color_theme;
-	  self.menu["separator_1"].color = self.color_theme;
-	  self.menu["separator_2"].color = self.color_theme;
+	  self.menu["border"].color = level.rainbow_color;
+	  self.menu["separator_1"].color = level.rainbow_color;
+	  self.menu["separator_2"].color = level.rainbow_color;
 	}
 }
 
 set_menu_color(value, color) {
 	if(color == "Red") {
 	  self.menu_color_red = value;
-	  iPrintString(color + " Changed to " + value);
+	  self iPrintString(color + " Changed to " + value);
 	} else if(color == "Green") {
 	  self.menu_color_green = value;
-	  iPrintString(color + " Changed to " + value);
+	  self iPrintString(color + " Changed to " + value);
 	} else if(color == "Blue") {
 	  self.menu_color_blue = value;
-	  iPrintString(color + " Changed to " + value);
+	  self iPrintString(color + " Changed to " + value);
 	} else {
-	  iPrintString(value + " | " + color);
+	  self iPrintString(value + " | " + color);
 	}
+
 	self.color_theme = (self.menu_color_red / 255, self.menu_color_green / 255, self.menu_color_blue / 255);
+
 	self.menu["border"] notify("stop_rainbow");
 	self.menu["separator_1"] notify("stop_rainbow");
 	self.menu["separator_2"] notify("stop_rainbow");
@@ -1108,183 +1287,6 @@ hide_ui() {
 hide_weapon() {
 	self.hide_weapon = !return_toggle(self.hide_weapon);
 	setDvar("cg_drawgun", !self.hide_weapon);
-}
-
-// Basic Options
-
-god_mode() {
-	self.god_mode = !return_toggle(self.god_mode);
-	executeCommand("god");
-	wait 0.01;
-	if(self.god_mode) {
-		iPrintString("God Mode [^2ON^7]");
-	} else {
-		iPrintString("God Mode [^1OFF^7]");
-	}
-}
-
-no_clip() {
-	self.no_clip = !return_toggle(self.no_clip);
-	executecommand("noclip");
-	wait 0.01;
-	if(self.no_clip) {
-		iPrintString("No Clip [^2ON^7]");
-	} else {
-		iPrintString("No Clip [^1OFF^7]");
-	}
-}
-
-frag_no_clip() {
-	self endon("disconnect");
-	self endon("game_ended");
-
-	if(!isDefined(self.frag_no_clip)) {
-		self.frag_no_clip = true;
-		iPrintString("Frag No Clip [^2ON^7], Press ^3[{+frag}]^7 to Enter and ^3[{+melee}]^7 to Exit");
-		while (isDefined(self.frag_no_clip)) {
-			if(self fragButtonPressed()) {
-				if(!isDefined(self.frag_no_clip_loop)) {
-					self thread frag_no_clip_loop();
-				}
-			}
-			wait 0.05;
-		}
-	} else {
-		self.frag_no_clip = undefined;
-		iPrintString("Frag No Clip [^1OFF^7]");
-	}
-}
-
-frag_no_clip_loop() {
-	self endon("disconnect");
-	self endon("noclip_end");
-
-	self disableWeapons();
-	self disableOffHandWeapons();
-	self.frag_no_clip_loop = true;
-
-	clip = spawn("script_origin", self.origin);
-	self playerLinkTo(clip);
-	if(!isDefined(self.god_mode) || !self.god_mode) {
-		executeCommand("god");
-		wait 0.01;
-		iPrintString("");
-		self.temp_god_mode = true;
-	}
-
-	while (true) {
-		vec = anglesToForward(self getPlayerAngles());
-		end = (vec[0] * 60, vec[1] * 60, vec[2] * 60);
-		if(self attackButtonPressed()) {
-			clip.origin = clip.origin + end;
-		}
-		if(self adsButtonPressed()) {
-			clip.origin = clip.origin - end;
-		}
-		if(self meleeButtonPressed()) {
-			break;
-		}
-		wait 0.05;
-	}
-
-	clip delete();
-	self enableWeapons();
-	self enableOffhandWeapons();
-
-	if(isDefined(self.temp_god_mode)) {
-		executeCommand("god");
-		wait 0.01;
-		iPrintString("");
-		self.temp_god_mode = undefined;
-	}
-
-	self.frag_no_clip_loop = undefined;
-}
-
-ufo_mode() {
-	self.ufo_mode = !return_toggle(self.ufo_mode);
-	executecommand("ufo");
-	wait 0.01;
-	if(self.ufo_mode) {
-		iPrintString("UFO Mode [^2ON^7]");
-	} else {
-		iPrintString("UFO Mode [^1OFF^7]");
-	}
-}
-
-infinite_ammo() {
-	self.infinite_ammo = !return_toggle(self.infinite_ammo);
-	if(self.infinite_ammo) {
-		iPrintString("Infinite Ammo [^2ON^7]");
-		self thread infinite_ammo_loop();
-	} else {
-		iPrintString("Infinite Ammo [^1OFF^7]");
-		self notify("stop_infinite_ammo");
-	}
-}
-
-infinite_ammo_loop() {
-	self endon("stop_infinite_ammo");
-	self endon("game_ended");
-
-	for(;;) {
-		self setWeaponAmmoClip(self getCurrentWeapon(), 999);
-		self setWeaponAmmoClip(self getCurrentWeapon(), 999, "left");
-		self setWeaponAmmoClip(self getCurrentWeapon(), 999, "right");
-		wait 0.1;
-	}
-}
-
-// Fun Options
-
-fullbright() {
-	self.fullbright = !return_toggle(self.fullbright);
-	if(self.fullbright) {
-		iPrintString("Fullbright [^2ON^7]");
-		executeCommand("r_fullbright 1");
-		wait 0.01;
-	} else {
-		iPrintString("Fullbright [^1OFF^7]");
-		executeCommand("r_fullbright 0");
-		wait 0.01;
-	}
-}
-
-super_jump() {
-	self.super_jump = !return_toggle(self.super_jump);
-	if(self.super_jump) {
-		executecommand("jump_height 999");
-		if(!isDefined(self.god_mode) || !self.god_mode) {
-			god_mode();
-			wait 0.01;
-			iPrintString("");
-			self.jump_god_mode = true;
-		}
-		iPrintString("Super Jump [^2ON^7]");
-	} else {
-		executecommand("jump_height 39");
-		if(isDefined(self.jump_god_mode)) {
-			god_mode();
-			wait 0.01;
-			iPrintString("");
-			self.jump_god_mode = undefined;
-		}
-		iPrintString("Super Jump [^1OFF^7]");
-	}
-}
-
-set_speed(value) {
-	executeCommand("g_speed " + value);
-}
-
-set_timescale(value) {
-	executeCommand("timescale " + value);
-}
-
-set_vision(vision) {
-	self visionSetNakedForPlayer("", 0.1);
-	wait 0.25;
-	self visionSetNakedForPlayer(vision, 0.1);
 }
 
 // Weapon Options
