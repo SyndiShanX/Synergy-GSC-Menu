@@ -37,7 +37,7 @@ player_connect() { //1f26b6eb
 			wait 0.05;
 		}
 	
-		self thread update_timer();
+		level thread update_timer();
 	}
 }
 
@@ -70,14 +70,13 @@ start_timer() { //881eb500
 
 update_timer() { //9ed0e6e9
 	level endon("game_ended");
-	self endon("disconnect");
 
 	for(;;) {
 		hours = int(level.timer / 3600);
 		minutes = int((level.timer % 3600) / 60);
 		seconds = int(level.timer % 60);
 
-		if(!isDefined(level.timer_hours) || (isDefined(level.timer_hours) && hours != level.timer_hours)) {
+		if(!isDefined(level.timer_hours) || hours != level.timer_hours) {
 			level clientfield::set("timer_hours", hours);
 			level.timer_hours = hours;
 		}
