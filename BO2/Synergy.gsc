@@ -69,53 +69,53 @@ initial_variables() {
 
 	self.point_increment = 100;
 	self.round_increment = 1;
-	
+
 	if(!isDefined(level.syn_arrays_defined)) {
 		level.syn = [];
-	
+
 		// Visions
-	
+
 		level.syn["visions"]["mob_of_the_dead"][0] = array("zm_afterlife", "zm_audio_log", "zm_electric_cherry");
 		level.syn["visions"]["mob_of_the_dead"][1] = array("Afterlife", "Black & White", "Electric Cherry");
-	
+
 		level.syn["visions"]["origins"][0] = array("zm_powerup_zombie_blood_visionset");
 		level.syn["visions"]["origins"][1] = array("Zombie Blood");
-	
+
 		// Weapons
-	
+
 		level.syn["weapons"]["category"] = array("Assault Rifles", "Sub Machine Guns", "Sniper Rifles", "Shotguns", "Light Machine Guns", "Pistols", "Launchers", "Extras");
-	
+
 		level.syn["weapons"]["extras"][0] = array("defaultweapon_mp");
 		level.syn["weapons"]["extras"][1] = array("Default Weapon");
-	
+
 		level.syn["weapons"]["extras"]["tranzit"][0] = array("equip_turbine_zm");
 		level.syn["weapons"]["extras"]["tranzit"][0] = array("Turbine");
-	
+
 		level.syn["weapons"]["extras"]["mob_of_the_dead"][0] = array("alcatraz_shield_zm", "lightning_hands_zm", "spoon_zm_alcatraz", "spork_zm_alcatraz");
 		level.syn["weapons"]["extras"]["mob_of_the_dead"][1] = array("Zombie Shield", "Lightning Hands", "Spoon", "Spork");
-	
+
 		level.syn["weapons"]["extras"]["origins"][0] = array("tomb_shield_zm", "sticky_grenade_zm");
 		level.syn["weapons"]["extras"]["origins"][1] = array("Zombie Shield", "Semtex Grenades");
-	
+
 		// Perks
-	
+
 		level.syn["perks"]["common"][0] = array("specialty_quickrevive", "specialty_armorvest", "specialty_rof", "specialty_longersprint", "specialty_fastreload", "specialty_additionalprimaryweapon", "specialty_deadshot", "specialty_scavenger", "specialty_grenadepulldeath", "specialty_finalstand", "specialty_nomotionsensor", "specialty_flakjacket");
 		level.syn["perks"]["common"][1] = array("Quick Revive", "Juggernog", "Double Tap", "Stamin-Up", "Speed Cola", "Mule Kick", "Deadshot", "Tombstone", "Electric Cherry", "Who's Who", "Vulture Aid", "PhD Flopper");
-		
+
 		vending_triggers = getEntArray("zombie_vending", "targetname");
 		level.syn["perks"]["all"] = [];
-	
+
 		for(i = 0; i < vending_triggers.size; i++) {
 			perk = vending_triggers[i].script_noteworthy;
-	
+
 			if(perk == "specialty_weapupgrade") {
 				continue;
 			}
 			level.syn["perks"]["all"][level.syn["perks"]["all"].size] = perk;
 		}
-	
+
 		// Visions
-	
+
 		foreach(type, v_array in level.vsmgr) {
 			foreach(v_name, v_struct in level.vsmgr[type].info) {
 				vision = level.vsmgr[type].info[v_name];
@@ -135,9 +135,9 @@ initial_variables() {
 				self.isInArray = undefined;
 			}
 		}
-	
+
 		// Powerups
-	
+
 		level.syn["powerups"][0] = getArrayKeys(level.zombie_include_powerups);
 		level.syn["powerups"][1] = [];
 		for(i = 0; i < level.syn["powerups"][0].size; i++) {
@@ -148,23 +148,23 @@ initial_variables() {
 				level.syn["powerups"][1][i] = "Insta-Kill";
 			}
 		}
-	
+
 		// Weapons
-	
+
 		weapon_types = array("assault", "smg", "cqb", "lmg", "sniper", "pistol", "launcher", "grenade", "special");
-	
+
 		weapon_names = [];
 		foreach(weapon in getArrayKeys(level.zombie_weapons)) {
 			weapon_names[weapon_names.size] = weapon;
 		}
-	
+
 		for(i = 0; i < weapon_types.size; i++) {
 			level.syn["weapons"][i] = [];
 			for(e = 1; e < 156; e++) {
 				weapon_category = tableLookup("zm/zm_statstable.csv", 0, e, 2);
 				weapon_id = tableLookup("zm/zm_statstable.csv", 0, e, 4);
 				weapon_id = weapon_id + "_zm";
-	
+
 				if(weapon_category == "weapon_" + weapon_types[i] && weapon_id != "sticky_grenade_zm" && strTok(weapon_id, "_")[2] != "upgraded") {
 					if(isInArray(weapon_names, weapon_id)) {
 						weapon = spawnStruct();
@@ -1278,10 +1278,7 @@ menu_option() {
 
 			self add_toggle("Freeze Box", "Locks the Mystery Box, so it can't move", ::freeze_box, level.freeze_box);
 			self add_option("Open Doors", undefined, ::open_doors);
-
-			if(!flag("power_on")) {
-				self add_option("Turn Power On", undefined, ::power_on);
-			}
+			self add_option("Turn Power On", undefined, ::power_on);
 
 			break;
 		case "Powerup Options":
@@ -1312,7 +1309,7 @@ menu_option() {
 			break;
 		case "Give Perks":
 			self set_title(menu);
-			
+
 			foreach(perk in level.syn["perks"]["all"]) {
 				perk_name = get_perk_name(perk);
 				self add_option(perk_name, undefined, ::give_perk, perk);
@@ -1321,7 +1318,7 @@ menu_option() {
 			break;
 		case "Take Perks":
 			self set_title(menu);
-			
+
 			foreach(perk in level.syn["perks"]["all"]) {
 				perk_name = get_perk_name(perk);
 				self add_option(perk_name, undefined, ::take_perk, perk);
@@ -1471,7 +1468,7 @@ frag_no_clip() {
 
 	if(!isDefined(self.frag_no_clip)) {
 		self.frag_no_clip = true;
-		iPrintString("Frag No Clip [^2ON^7], Press ^3[{+frag}]^7 to Enter and ^3[{+melee}]^7 to Exit");
+		self iPrintString("Frag No Clip [^2ON^7], Press ^3[{+frag}]^7 to Enter and ^3[{+melee}]^7 to Exit");
 		while (isDefined(self.frag_no_clip)) {
 			if(self fragButtonPressed()) {
 				if(!isDefined(self.frag_no_clip_loop)) {
@@ -1482,7 +1479,7 @@ frag_no_clip() {
 		}
 	} else {
 		self.frag_no_clip = undefined;
-		iPrintString("Frag No Clip [^1OFF^7]");
+		self iPrintString("Frag No Clip [^1OFF^7]");
 	}
 }
 
@@ -1531,10 +1528,10 @@ frag_no_clip_loop() {
 infinite_ammo() {
 	self.infinite_ammo = !return_toggle(self.infinite_ammo);
 	if(self.infinite_ammo) {
-		iPrintString("Infinite Ammo [^2ON^7]");
+		self iPrintString("Infinite Ammo [^2ON^7]");
 		self thread infinite_ammo_loop();
 	} else {
-		iPrintString("Infinite Ammo [^1OFF^7]");
+		self iPrintString("Infinite Ammo [^1OFF^7]");
 		self notify("stop_infinite_ammo");
 	}
 }
@@ -1556,10 +1553,10 @@ infinite_ammo_loop() {
 infinite_shield() {
 	self.infinite_shield = !return_toggle(self.infinite_shield);
 	if(self.infinite_shield) {
-		iPrintString("Infinite Shield [^2ON^7]");
+		self iPrintString("Infinite Shield [^2ON^7]");
 		self thread infinite_shield_loop();
 	} else {
-		iPrintString("Infinite Shield [^1OFF^7]");
+		self iPrintString("Infinite Shield [^1OFF^7]");
 		self notify("stop_infinite_shield");
 	}
 }
@@ -1579,10 +1576,10 @@ infinite_shield_loop() {
 forge_mode() {
 	self.forge_mode = !return_toggle(self.forge_mode);
 	if(self.forge_mode) {
-		iPrintString("Forge Mode [^2ON^7], Press ^3[{+speed_throw}]^7 to Pick Up/Drop Objects");
+		self iPrintString("Forge Mode [^2ON^7], Press ^3[{+speed_throw}]^7 to Pick Up/Drop Objects");
 		self thread forge_mode_loop();
 	} else {
-		iPrintString("Forge Mode [^1OFF^7]");
+		self iPrintString("Forge Mode [^1OFF^7]");
 		self notify("stop_forge_mode");
 	}
 }
@@ -1646,13 +1643,13 @@ set_gravity(value) {
 third_person() {
 	self.third_person = !return_toggle(self.third_person);
 	if(self.third_person) {
-		iPrintString("Third Person [^2ON^7]");
+		self iPrintString("Third Person [^2ON^7]");
 		self setClientThirdPerson(1);
 		setDvar("cg_thirdPersonAngle", "5");
 	  setDvar("cg_thirdPersonRange", "138");
 	  setDvar("cg_fov", "20");
 	} else {
-		iPrintString("Third Person [^1OFF^7]");
+		self iPrintString("Third Person [^1OFF^7]");
 		self setClientThirdPerson(0);
 		setDvar("cg_fov", getdvar("cg_fov_default"));
 	}
@@ -1662,10 +1659,10 @@ third_person() {
 invisiblity() {
 	self.invisiblity = !return_toggle(self.invisiblity);
 	if(self.invisiblity) {
-		iPrintString("Invisiblity [^2ON^7]");
+		self iPrintString("Invisiblity [^2ON^7]");
 		self hide();
 	} else {
-		iPrintString("Invisiblity [^1OFF^7]");
+		self iPrintString("Invisiblity [^1OFF^7]");
 		self show();
 	}
 }
@@ -1845,7 +1842,7 @@ clean_name(name) {
 }
 
 print_player_name(target) {
-	iPrintString(target);
+	self iPrintString(target);
 }
 
 commit_suicide(target) {
@@ -1861,11 +1858,11 @@ kick_player(target) {
 freeze_box() {
 	level.freeze_box = !return_toggle(level.freeze_box);
 	if(level.freeze_box) {
-		iPrintString("Freeze Box [^2ON^7]");
+		self iPrintString("Freeze Box [^2ON^7]");
 		wait 5;
 		level.chest_min_move_usage = 999;
 	} else {
-		iPrintString("Freeze Box [^1OFF^7]");
+		self iPrintString("Freeze Box [^1OFF^7]");
 		wait 5;
 		level.chest_min_move_usage = 4;
 	}
@@ -1933,12 +1930,14 @@ get_power_trigger() {
 }
 
 power_on() {
-	flag_set("power_on");
-	trigger = get_power_trigger();
-	trigger notify("trigger", self);
+	if(!flag("power_on")) {
+		flag_set("power_on");
+		trigger = get_power_trigger();
+		trigger notify("trigger", self);
 
-	if(self.map_name == "mob_of_the_dead") {
-		level notify("gondola_powered_on_roof");
+		if(self.map_name == "mob_of_the_dead") {
+			level notify("gondola_powered_on_roof");
+		}
 	}
 }
 
@@ -1951,10 +1950,10 @@ spawn_powerup(powerup) {
 shoot_powerups() {
 	self.shoot_powerups = !return_toggle(self.shoot_powerups);
 	if(self.shoot_powerups) {
-		iPrintString("Shoot Powerups [^2ON^7]");
+		self iPrintString("Shoot Powerups [^2ON^7]");
 		shoot_powerups_loop();
 	} else {
-		iPrintString("Shoot Powerups [^1OFF^7]");
+		self iPrintString("Shoot Powerups [^1OFF^7]");
 		self notify("stop_shoot_powerups");
 	}
 }
@@ -2010,26 +2009,28 @@ set_menu_rainbow() {
 		self.menu["border"] thread start_rainbow();
 		self.menu["separator_1"] thread start_rainbow();
 		self.menu["separator_2"] thread start_rainbow();
-		self.menu["border"].color = self.color_theme;
-		self.menu["separator_1"].color = self.color_theme;
-		self.menu["separator_2"].color = self.color_theme;
+		self.menu["border"].color = level.rainbow_color;
+		self.menu["separator_1"].color = level.rainbow_color;
+		self.menu["separator_2"].color = level.rainbow_color;
 	}
 }
 
 set_menu_color(value, color) {
 	if(color == "Red") {
 		self.menu_color_red = value;
-		iPrintString(color + " Changed to " + value);
+		self iPrintString(color + " Changed to " + value);
 	} else if(color == "Green") {
 		self.menu_color_green = value;
-		iPrintString(color + " Changed to " + value);
+		self iPrintString(color + " Changed to " + value);
 	} else if(color == "Blue") {
 		self.menu_color_blue = value;
-		iPrintString(color + " Changed to " + value);
+		self iPrintString(color + " Changed to " + value);
 	} else {
-		iPrintString(value + " | " + color);
+		self iPrintString(value + " | " + color);
 	}
+
 	self.color_theme = (self.menu_color_red / 255, self.menu_color_green / 255, self.menu_color_blue / 255);
+
 	self.menu["border"] notify("stop_rainbow");
 	self.menu["separator_1"] notify("stop_rainbow");
 	self.menu["separator_2"] notify("stop_rainbow");
@@ -2077,6 +2078,7 @@ unpack_weapon(target) {
 	}
 
 	target.pack_weapon = undefined;
+	target.force_unpack_weapon = true;
 
 	weapon = maps\mp\zombies\_zm_weapons::get_base_weapon_name(self getCurrentWeapon(), 1);
 
@@ -2097,7 +2099,7 @@ give_weapon(weapon, target) {
 		return;
 	}
 
-	if(isDefined(target.give_packed_weapon) && target.give_packed_weapon == true || isDefined(target.pack_weapon) && target.pack_weapon == true) {
+	if(((isDefined(target.give_packed_weapon) && target.give_packed_weapon == true) || (isDefined(target.pack_weapon) && target.pack_weapon == true)) && !isDefined(target.force_unpack_weapon)) {
 		if(weapon == "staff_air" || weapon == "staff_fire" || weapon == "staff_lightning" || weapon == "staff_water") {
 			weapon = weapon + "_upgraded";
 		} else if(can_upgrade_weapon(weapon)) {
@@ -2105,7 +2107,7 @@ give_weapon(weapon, target) {
 		}
 	}
 
-	if(!target hasWeapon(weapon) || isDefined(target.pack_weapon) && target.pack_weapon == true) {
+	if(!target hasWeapon(weapon) || (isDefined(target.pack_weapon) && target.pack_weapon == true) || isDefined(target.force_unpack_weapon)) {
 		max_weapon_num = get_player_weapon_limit(target);
 		saved_weapon = undefined;
 
@@ -2163,7 +2165,10 @@ give_weapon(weapon, target) {
 	}
 
 	target.pack_weapon = false;
+	target.force_unpack_weapon = undefined;
+
 	wait 0.5;
+
 	target giveStartAmmo(weapon);
 }
 
@@ -2216,6 +2221,7 @@ set_zombie_speed(speed) {
 		self thread update_zombie_speed_restore();
 	} else {
 		self.zombie_run_speed_loop = true;
+		self notify("stop_zombie_run_speed_loop");
 		self thread update_zombie_speed();
 	}
 }
@@ -2232,12 +2238,17 @@ update_zombie_speed_restore() {
 	}
 
 	foreach(zombie in get_zombies()) {
-		zombie.set_speed = undefined;
-		zombie set_zombie_run_cycle(level.run_cycle);
+		if(isDefined(zombie.completed_emerging_into_playable_area) && zombie.completed_emerging_into_playable_area) {
+			zombie.set_speed = undefined;
+			zombie set_zombie_run_cycle(level.run_cycle);
+		}
 	}
 }
 
 update_zombie_speed() {
+	self endon("stop_zombie_run_speed_loop");
+	level endon("game_ended");
+
 	while(self.zombie_run_speed_loop) {
 		foreach(zombie in get_zombies()) {
 			if((!isDefined(zombie.set_speed) || zombie.set_speed != level.zombie_run_speed) && (isDefined(zombie.completed_emerging_into_playable_area) && zombie.completed_emerging_into_playable_area)) {
@@ -2253,10 +2264,10 @@ calculate_health(round_number) {
 	zombie_health = level.zombie_vars["zombie_health_start"];
 
 	for(i = 2; i <= round_number; i++) {
-		if(round_number >= 10) {
+		if(i >= 10) {
 			zombie_health = zombie_health + (int(zombie_health * level.zombie_vars["zombie_health_increase_multiplier"]));
 		} else {
-			if(round_number != 1) {
+			if(i != 1) {
 				zombie_health = int(zombie_health + level.zombie_vars["zombie_health_increase"]);
 			}
 		}
@@ -2324,10 +2335,10 @@ get_zombies() {
 no_target() {
 	self.no_target = !return_toggle(self.no_target);
 	if(self.no_target) {
-		iPrintString("No Target [^2ON^7]");
+		self iPrintString("No Target [^2ON^7]");
 		self.ignoreMe = 1;
 	} else {
-		iPrintString("No Target [^1OFF^7]");
+		self iPrintString("No Target [^1OFF^7]");
 		self.ignoreMe = 0;
 	}
 }
@@ -2415,10 +2426,16 @@ teleport_zombies() {
 
 one_shot_zombies() {
 	if(!isDefined(level.one_shot_zombies)) {
-		iPrintString("One Shot Zombies [^2ON^7]");
+		self iPrintString("One Shot Zombies [^2ON^7]");
 		level.one_shot_zombies = true;
 		zombies = get_zombies();
-		level.prev_health = zombies[0].health;
+
+		while(!isDefined(zombies[0])) {
+			wait 0.05;
+		}
+
+		level.prev_health = zombies[0].maxHealth;
+
 		while(isDefined(level.one_shot_zombies)) {
 			foreach(zombie in get_zombies()) {
 				zombie.maxHealth = 1;
@@ -2427,7 +2444,7 @@ one_shot_zombies() {
 			wait 0.01;
 		}
 	} else {
-		iPrintString("One Shot Zombies [^1OFF^7]");
+		self iPrintString("One Shot Zombies [^1OFF^7]");
 		level.one_shot_zombies = undefined;
 		foreach(zombie in get_zombies()) {
 			zombie.maxHealth = level.prev_health;
@@ -2439,10 +2456,10 @@ one_shot_zombies() {
 freeze_zombies() {
 	level.freeze_zombies = !return_toggle(level.freeze_zombies);
 	if(level.freeze_zombies) {
-		iPrintString("Freeze Zombies [^2ON^7]");
+		self iPrintString("Freeze Zombies [^2ON^7]");
 		setDvar("g_ai", "0");
 	} else {
-		iPrintString("Freeze Zombies [^1OFF^7]");
+		self iPrintString("Freeze Zombies [^1OFF^7]");
 		setDvar("g_ai", "1");
 	}
 }
@@ -2450,10 +2467,10 @@ freeze_zombies() {
 disable_spawns() {
 	level.disable_spawns = !return_toggle(level.disable_spawns);
 	if(level.disable_spawns) {
-		iPrintString("Disable Spawns [^2ON^7]");
+		self iPrintString("Disable Spawns [^2ON^7]");
 		flag_clear("spawn_zombies");
 	} else {
-		iPrintString("Disable Spawns [^1OFF^7]");
+		self iPrintString("Disable Spawns [^1OFF^7]");
 		flag_set("spawn_zombies");
 	}
 }

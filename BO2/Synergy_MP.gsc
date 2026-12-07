@@ -991,7 +991,7 @@ set_options() {
 	for(i = 1; i <= self.option_limit; i++) {
 		self.menu["toggle_" + i].alpha = 0;
 		self.menu["submenu_icon_" + i].alpha = 0;
-	
+
 		self.menu["option_" + i] set_text("");
 	}
 
@@ -1360,26 +1360,28 @@ set_menu_rainbow() {
 		self.menu["border"] thread start_rainbow();
 		self.menu["separator_1"] thread start_rainbow();
 		self.menu["separator_2"] thread start_rainbow();
-		self.menu["border"].color = self.color_theme;
-		self.menu["separator_1"].color = self.color_theme;
-		self.menu["separator_2"].color = self.color_theme;
+		self.menu["border"].color = level.rainbow_color;
+		self.menu["separator_1"].color = level.rainbow_color;
+		self.menu["separator_2"].color = level.rainbow_color;
 	}
 }
 
 set_menu_color(value, color) {
 	if(color == "Red") {
 		self.menu_color_red = value;
-		iPrintString(color + " Changed to " + value);
+		self iPrintString(color + " Changed to " + value);
 	} else if(color == "Green") {
 		self.menu_color_green = value;
-		iPrintString(color + " Changed to " + value);
+		self iPrintString(color + " Changed to " + value);
 	} else if(color == "Blue") {
 		self.menu_color_blue = value;
-		iPrintString(color + " Changed to " + value);
+		self iPrintString(color + " Changed to " + value);
 	} else {
-		iPrintString(value + " | " + color);
+		self iPrintString(value + " | " + color);
 	}
+
 	self.color_theme = (self.menu_color_red / 255, self.menu_color_green / 255, self.menu_color_blue / 255);
+
 	self.menu["border"] notify("stop_rainbow");
 	self.menu["separator_1"] notify("stop_rainbow");
 	self.menu["separator_2"] notify("stop_rainbow");
@@ -1420,7 +1422,7 @@ frag_no_clip() {
 
 	if(!isDefined(self.frag_no_clip)) {
 		self.frag_no_clip = true;
-		iPrintString("Frag No Clip [^2ON^7], Press ^3[{+frag}]^7 to Enter and ^3[{+melee}]^7 to Exit");
+		self iPrintString("Frag No Clip [^2ON^7], Press ^3[{+frag}]^7 to Enter and ^3[{+melee}]^7 to Exit");
 		while (isDefined(self.frag_no_clip)) {
 			if(self fragButtonPressed()) {
 				if(!isDefined(self.frag_no_clip_loop)) {
@@ -1431,7 +1433,7 @@ frag_no_clip() {
 		}
 	} else {
 		self.frag_no_clip = undefined;
-		iPrintString("Frag No Clip [^1OFF^7]");
+		self iPrintString("Frag No Clip [^1OFF^7]");
 	}
 }
 
@@ -1480,10 +1482,10 @@ frag_no_clip_loop() {
 infinite_ammo() {
 	self.infinite_ammo = !return_toggle(self.infinite_ammo);
 	if(self.infinite_ammo) {
-		iPrintString("Infinite Ammo [^2ON^7]");
+		self iPrintString("Infinite Ammo [^2ON^7]");
 		self thread infinite_ammo_loop();
 	} else {
-		iPrintString("Infinite Ammo [^1OFF^7]");
+		self iPrintString("Infinite Ammo [^1OFF^7]");
 		self notify("stop_infinite_ammo");
 	}
 }
@@ -1505,10 +1507,10 @@ infinite_ammo_loop() {
 infinite_uav() {
 	self.infinite_uav = !return_toggle(self.infinite_uav);
 	if(self.infinite_uav) {
-		iPrintString("Infinite UAV [^2ON^7]");
+		self iPrintString("Infinite UAV [^2ON^7]");
 		self thread infinite_uav_loop();
 	} else {
-		iPrintString("Infinite UAV [^1OFF^7]");
+		self iPrintString("Infinite UAV [^1OFF^7]");
 		self notify("stop_infinite_uav");
 		wait 0.2;
 		activeuavs = level.activeuavs[self.entnum];
@@ -1535,10 +1537,10 @@ infinite_uav_loop() {
 forge_mode() {
 	self.forge_mode = !return_toggle(self.forge_mode);
 	if(self.forge_mode) {
-		iPrintString("Forge Mode [^2ON^7], Press ^3[{+speed_throw}]^7 to Pick Up/Drop Objects");
+		self iPrintString("Forge Mode [^2ON^7], Press ^3[{+speed_throw}]^7 to Pick Up/Drop Objects");
 		self thread forge_mode_loop();
 	} else {
-		iPrintString("Forge Mode [^1OFF^7]");
+		self iPrintString("Forge Mode [^1OFF^7]");
 		self notify("stop_forge_mode");
 	}
 }
@@ -1602,13 +1604,13 @@ set_gravity(value) {
 third_person() {
 	self.third_person = !return_toggle(self.third_person);
 	if(self.third_person) {
-		iPrintString("Third Person [^2ON^7]");
+		self iPrintString("Third Person [^2ON^7]");
 		self setClientThirdPerson(1);
 		setDvar("cg_thirdPersonAngle", "5");
 	  setDvar("cg_thirdPersonRange", "138");
 	  setDvar("cg_fov", "20");
 	} else {
-		iPrintString("Third Person [^1OFF^7]");
+		self iPrintString("Third Person [^1OFF^7]");
 		self setClientThirdPerson(0);
 		setDvar("cg_fov", getdvar("cg_fov_default"));
 	}
@@ -1618,10 +1620,10 @@ third_person() {
 invisiblity() {
 	self.invisiblity = !return_toggle(self.invisiblity);
 	if(self.invisiblity) {
-		iPrintString("Invisiblity [^2ON^7]");
+		self iPrintString("Invisiblity [^2ON^7]");
 		self hide();
 	} else {
-		iPrintString("Invisiblity [^1OFF^7]");
+		self iPrintString("Invisiblity [^1OFF^7]");
 		self show();
 	}
 }
@@ -1845,7 +1847,7 @@ get_compatible_attachments(attachments, check_attachment) {
 				}
 			}
 		}
-  }
+	}
 
 	if(alphabetize(attachments) == alphabetize(compatible_attachments)) {
 		return true;
