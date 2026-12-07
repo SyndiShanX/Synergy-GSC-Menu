@@ -1482,7 +1482,7 @@ open_narrative_room_thread() { // Atian Menu - 89cd6cce
 	if(self.map_name == "voyage_of_despair") {
 		level flag::set(#"open_lore_room");
 		baphomets_entry_clip = getEnt("baphomets_entry_clip", "targetname");
-    baphomets_entry_clip moveTo(baphomets_entry_clip.origin + (0, 0, 160), 1.6);
+	  baphomets_entry_clip moveTo(baphomets_entry_clip.origin + (0, 0, 160), 1.6);
 		baphomets_entry = getEnt("baphomets_entry", "targetname");
 		baphomets_entry rotateYaw(125, 1.6);
 	} else if(self.map_name == "ix") {
@@ -1493,12 +1493,12 @@ open_narrative_room_thread() { // Atian Menu - 89cd6cce
 			door moveTo(door.origin + (0, 0, -160), 2.2);
 		}
 	} else if(self.map_name == "blood_of_the_dead") {
-    level flag::set(#"activate_infirmury");
-    door = getEnt("cr_door", "targetname");
-    door rotateYaw(90, 1.6);
-    var_3400a741 = getEntArray("cr_door_bar", "targetname");
-    var_3400a741[0] moveTo(var_3400a741[0].origin + (0, 0, -80), 0.001);
-    var_3400a741[1] moveTo(var_3400a741[1].origin + (0, 0, -80), 0.001);
+	  level flag::set(#"activate_infirmury");
+	  door = getEnt("cr_door", "targetname");
+	  door rotateYaw(90, 1.6);
+	  var_3400a741 = getEntArray("cr_door_bar", "targetname");
+	  var_3400a741[0] moveTo(var_3400a741[0].origin + (0, 0, -80), 0.001);
+	  var_3400a741[1] moveTo(var_3400a741[1].origin + (0, 0, -80), 0.001);
 		level clientfield::set("" + #"narrative_room", 1);
 	} else if(self.map_name == "dead_of_the_night") {
 		level util::clientnotify("show_narrative_dotn");
@@ -1509,7 +1509,7 @@ open_narrative_room_thread() { // Atian Menu - 89cd6cce
 		door disconnectPaths();
 		blocker = spawn("trigger_box", (-800, -1070, -132), 0, 408, 164, 132);
 		blocker disconnectPaths();
-  } else if(self.map_name == "ancient_evil") {
+	} else if(self.map_name == "ancient_evil") {
 		level clientfield::set("" + #"narrative_room", 1);
 	}
 	level.narrative_open = true;
@@ -1953,28 +1953,34 @@ set_zombie_speed(speed) { //5f4e093d
 		self thread update_zombie_speed_restore();
 	} else {
 		self.syn_zombie_run_speed_loop = true;
+		self notify("stop_zombie_run_speed_loop");
 		self thread update_zombie_speed();
 	}
 }
 
 update_zombie_speed_restore() { //5f3fb350
-  if(level.round_number < 5) {
-    level.run_cycle = "walk";
-  } else {
-    if(level.round_number < 10) {
-      level.run_cycle = "run";
-    } else {
-      level.run_cycle = "sprint";
-    }
-  }
+	if(level.round_number < 5) {
+	  level.run_cycle = "walk";
+	} else {
+	  if(level.round_number < 10) {
+	    level.run_cycle = "run";
+	  } else {
+	    level.run_cycle = "sprint";
+	  }
+	}
 
 	foreach(zombie in get_zombies()) {
-		zombie.syn_set_speed = undefined;
-		zombie zombie_utility::set_zombie_run_cycle(level.run_cycle);
+		if(isDefined(zombie.completed_emerging_into_playable_area) && zombie.completed_emerging_into_playable_area) {
+			zombie.syn_set_speed = undefined;
+			zombie zombie_utility::set_zombie_run_cycle(level.run_cycle);
+		}
 	}
 }
 
 update_zombie_speed() { //a08f684e
+	self endon("stop_zombie_run_speed_loop");
+	level endon("game_ended");
+
 	while(self.syn_zombie_run_speed_loop) {
 		foreach(zombie in get_zombies()) {
 			if((!isDefined(zombie.syn_set_speed) || zombie.syn_set_speed != level.syn_zombie_run_speed) && (isDefined(zombie.completed_emerging_into_playable_area) && zombie.completed_emerging_into_playable_area)) {
@@ -1990,10 +1996,10 @@ calculate_health(round_number) { //2a7d7db1
 	zombie_health = level.zombie_vars["zombie_health_start"];
 
 	for(i = 2; i <= round_number; i++) {
-		if(round_number >= 10) {
+		if(i >= 10) {
 			zombie_health = zombie_health + (int(zombie_health * level.zombie_vars["zombie_health_increase_multiplier"]));
 		} else {
-			if(round_number != 1) {
+			if(i != 1) {
 				zombie_health = int(zombie_health + level.zombie_vars["zombie_health_increase"]);
 			}
 		}
@@ -2142,11 +2148,11 @@ death_points(event, mod, hit_location, zombie_team, damage_weapon) { // Enhancem
 }
 
 is_hero_weapon(weapon) { //f53fe5fc
-  if(!isDefined(weapon) || !isDefined(level.var_d5f9c1d2) || !isDefined(level.var_d5f9c1d2["hero_weapon"])) {
-    return false;
-  }
+	if(!isDefined(weapon) || !isDefined(level.var_d5f9c1d2) || !isDefined(level.var_d5f9c1d2["hero_weapon"])) {
+	  return false;
+	}
 
-  return isDefined(level.var_d5f9c1d2["hero_weapon"][weapon]);
+	return isDefined(level.var_d5f9c1d2["hero_weapon"][weapon]);
 }
 
 spawn_normal_zombie() { //5237db24
@@ -2181,11 +2187,13 @@ one_shot_zombies() { //ad42a823
 		self iPrintlnBold("One Shot Zombies [^2ON^7]");
 		self.one_shot_zombies = true;
 		zombies = get_zombies();
-		while(!isDefined(zombies) || zombies.size < 1) {
-			zombies = get_zombies();
-			wait 0.1;
+
+		while(!isDefined(zombies[0])) {
+			wait 0.05;
 		}
-		level.prev_health = zombies[0].health;
+
+		level.prev_health = zombies[0].maxHealth;
+
 		while(isDefined(self.one_shot_zombies)) {
 			foreach(zombie in get_zombies()) {
 				if(isDefined(zombie)) {
