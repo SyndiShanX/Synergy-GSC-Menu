@@ -1642,9 +1642,9 @@ menu_option() {
 god_mode() {
 	self.god_mode = !return_toggle(self.god_mode);
 	if(self.god_mode) {
-		iPrintln("God Mode [^2ON^7]");
+		self iPrintln("God Mode [^2ON^7]");
 	} else {
-		iPrintln("God Mode [^1OFF^7]");
+		self iPrintln("God Mode [^1OFF^7]");
 	}
 }
 
@@ -1654,7 +1654,7 @@ frag_no_clip() {
 
 	if(!isDefined(self.frag_no_clip)) {
 		self.frag_no_clip = true;
-		iPrintln("Frag No Clip [^2ON^7], Press ^3[{+frag}]^7 to Enter and ^3[{+melee}]^7 to Exit");
+		self iPrintln("Frag No Clip [^2ON^7], Press ^3[{+frag}]^7 to Enter and ^3[{+melee}]^7 to Exit");
 		while (isDefined(self.frag_no_clip)) {
 			if(self fragButtonPressed()) {
 				if(!isDefined(self.frag_no_clip_loop)) {
@@ -1665,7 +1665,7 @@ frag_no_clip() {
 		}
 	} else {
 		self.frag_no_clip = undefined;
-		iPrintln("Frag No Clip [^1OFF^7]");
+		self iPrintln("Frag No Clip [^1OFF^7]");
 	}
 }
 
@@ -1714,11 +1714,11 @@ frag_no_clip_loop() {
 infinite_ammo() {
 	self.infinite_ammo = !return_toggle(self.infinite_ammo);
 	if(self.infinite_ammo) {
-		iPrintln("Infinite Ammo [^2ON^7]");
+		self iPrintln("Infinite Ammo [^2ON^7]");
 		enable_infinite_ammo(self.infinite_ammo);
 		self thread infinite_ammo_loop();
 	} else {
-		iPrintln("Infinite Ammo [^1OFF^7]");
+		self iPrintln("Infinite Ammo [^1OFF^7]");
 		enable_infinite_ammo(self.infinite_ammo);
 		self notify("stop_infinite_ammo");
 	}
@@ -1753,10 +1753,10 @@ unlimited_sprint() {
 self_revive() {
 	self.self_revive = !return_toggle(self.self_revive);
 	if(self.self_revive) {
-		iPrintln("Self Revive [^2ON^7]");
+		self iPrintln("Self Revive [^2ON^7]");
 		self thread self_revive_loop();
 	} else {
-		iPrintln("Self Revive [^1OFF^7]");
+		self iPrintln("Self Revive [^1OFF^7]");
 		self notify("stop_self_revive");
 	}
 }
@@ -1796,14 +1796,14 @@ take_points(value) {
 exo_movement() {
 	self.exo_movement = !return_toggle(self.exo_movement);
 	if(self.exo_movement) {
-		iPrintln("Exo Movement [^2ON^7]");
+		self iPrintln("Exo Movement [^2ON^7]");
 		self allowdoublejump(1);
 		self allowwallrun(1);
 		self allowdodge(1);
 		self allowMantle(1);
 		self.disabledMantle = 0;
 	} else {
-		iPrintln("Exo Movement [^1OFF^7]");
+		self iPrintln("Exo Movement [^1OFF^7]");
 		self allowdoublejump(0);
 		self allowwallrun(0);
 		self allowdodge(0);
@@ -1835,11 +1835,11 @@ infinite_boost_loop() {
 max_bank() {
 	self.max_bank = !return_toggle(self.max_bank);
 	if(self.max_bank) {
-		iPrintln("Max Money in Bank [^2ON^7]");
+		self iPrintln("Max Money in Bank [^2ON^7]");
 		self.old_bank = level.atm_amount_deposited;
 		level.atm_amount_deposited = 2147483647;
 	} else {
-		iPrintln("Max Money in Bank [^1OFF^7]");
+		self iPrintln("Max Money in Bank [^1OFF^7]");
 		level.atm_amount_deposited = self.old_bank;
 	}
 }
@@ -1847,10 +1847,10 @@ max_bank() {
 freeze_box() {
 	self.freeze_box = !return_toggle(self.freeze_box);
 	if(self.freeze_box) {
-		iPrintln("Freeze Box [^2ON^7]");
+		self iPrintln("Freeze Box [^2ON^7]");
 		self thread freeze_box_loop();
 	} else {
-		iPrintln("Freeze Box [^1OFF^7]");
+		self iPrintln("Freeze Box [^1OFF^7]");
 		level.var_B162 = 1;
 		level.var_13D01 = 4;
 		level notify("stop_freeze_box");
@@ -1870,11 +1870,11 @@ freeze_box_loop() {
 fullbright() {
 	self.fullbright = !return_toggle(self.fullbright);
 	if(self.fullbright) {
-		iPrintln("Fullbright [^2ON^7]");
+		self iPrintln("Fullbright [^2ON^7]");
 		setDvar("r_fullbright", 1);
 		wait 0.01;
 	} else {
-		iPrintln("Fullbright [^1OFF^7]");
+		self iPrintln("Fullbright [^1OFF^7]");
 		setDvar("r_fullbright", 0);
 		wait 0.01;
 	}
@@ -1883,11 +1883,11 @@ fullbright() {
 third_person() {
 	self.third_person = !return_toggle(self.third_person);
 	if(self.third_person) {
-		iPrintln("Third Person [^2ON^7]");
+		self iPrintln("Third Person [^2ON^7]");
 		setDvar("camera_thirdPerson", 1);
 		setThirdPersonDOF(1);
 	} else {
-		iPrintln("Third Person [^1OFF^7]");
+		self iPrintln("Third Person [^1OFF^7]");
 		setDvar("camera_thirdPerson", 0);
 		setThirdPersonDOF(0);
 	}
@@ -1977,7 +1977,7 @@ clean_name(name) {
 }
 
 print_player_name(target) {
-	iPrintln(target);
+	self iPrintln(target);
 }
 
 commit_suicide(target) {
@@ -2002,10 +2002,10 @@ spawn_powerup(powerup) {
 shoot_powerups() {
 	self.shoot_powerups = !return_toggle(self.shoot_powerups);
 	if(self.shoot_powerups) {
-		iPrintln("Shoot Powerups [^2ON^7]");
+		self iPrintln("Shoot Powerups [^2ON^7]");
 		shoot_powerups_loop();
 	} else {
-		iPrintln("Shoot Powerups [^1OFF^7]");
+		self iPrintln("Shoot Powerups [^1OFF^7]");
 		self notify("stop_shoot_powerups");
 	}
 }
@@ -2042,26 +2042,28 @@ set_menu_rainbow() {
 		self.menu["border"] thread start_rainbow();
 		self.menu["separator_1"] thread start_rainbow();
 		self.menu["separator_2"] thread start_rainbow();
-		self.menu["border"].color = self.color_theme;
-		self.menu["separator_1"].color = self.color_theme;
-		self.menu["separator_2"].color = self.color_theme;
+		self.menu["border"].color = level.rainbow_color;
+		self.menu["separator_1"].color = level.rainbow_color;
+		self.menu["separator_2"].color = level.rainbow_color;
 	}
 }
 
 set_menu_color(value, color) {
 	if(color == "Red") {
 		self.menu_color_red = value;
-		iPrintln(color + " Changed to " + value);
+		self iPrintln(color + " Changed to " + value);
 	} else if(color == "Green") {
 		self.menu_color_green = value;
-		iPrintln(color + " Changed to " + value);
+		self iPrintln(color + " Changed to " + value);
 	} else if(color == "Blue") {
 		self.menu_color_blue = value;
-		iPrintln(color + " Changed to " + value);
+		self iPrintln(color + " Changed to " + value);
 	} else {
-		iPrintln(value + " | " + color);
+		self iPrintln(value + " | " + color);
 	}
+
 	self.color_theme = (self.menu_color_red / 255, self.menu_color_green / 255, self.menu_color_blue / 255);
+
 	self.menu["border"] notify("stop_rainbow");
 	self.menu["separator_1"] notify("stop_rainbow");
 	self.menu["separator_2"] notify("stop_rainbow");
@@ -2088,10 +2090,10 @@ hide_weapon() {
 double_pack() {
 	self.double_pack = !return_toggle(self.double_pack);
 	if(self.double_pack) {
-		iPrintln("Double Pack-a-Punch [^2ON^7]");
+		self iPrintln("Double Pack-a-Punch [^2ON^7]");
 		level.pap_max++;
 	} else {
-		iPrintln("Double Pack-a-Punch [^1OFF^7]");
+		self iPrintln("Double Pack-a-Punch [^1OFF^7]");
 		level.pap_max--;
 	}
 }
@@ -2099,10 +2101,10 @@ double_pack() {
 upgraded_box_weapons() {
 	self.upgraded_box_weapons = !return_toggle(self.upgraded_box_weapons);
 	if(self.upgraded_box_weapons) {
-		iPrintln("Mystery Wheel Pack-a-Punch [^2ON^7]");
+		self iPrintln("Mystery Wheel Pack-a-Punch [^2ON^7]");
 		level.magic_wheel_upgraded_pap1 = 1;
 	} else {
-		iPrintln("Mystery Wheel Pack-a-Punch [^1OFF^7]");
+		self iPrintln("Mystery Wheel Pack-a-Punch [^1OFF^7]");
 		level.magic_wheel_upgraded_pap1 = 0;
 	}
 }
@@ -2110,10 +2112,10 @@ upgraded_box_weapons() {
 double_upgraded_box_weapons() {
 	self.double_upgraded_box_weapons = !return_toggle(self.double_upgraded_box_weapons);
 	if(self.double_upgraded_box_weapons) {
-		iPrintln("Mystery Wheel Double Pack-a-Punch [^2ON^7]");
+		self iPrintln("Mystery Wheel Double Pack-a-Punch [^2ON^7]");
 		level.magic_wheel_upgraded_pap2 = 1;
 	} else {
-		iPrintln("Mystery Wheel Double Pack-a-Punch [^1OFF^7]");
+		self iPrintln("Mystery Wheel Double Pack-a-Punch [^1OFF^7]");
 		level.magic_wheel_upgraded_pap2 = 0;
 	}
 }
@@ -2143,15 +2145,16 @@ give_melee(weapon) {
 }
 
 give_weapon(weapon, category, index) {
-	if(isDefined(self.give_packed_weapon) && self.give_packed_weapon == 1 || isDefined(self.give_double_packed_weapon) && self.give_double_packed_weapon == 1) {
+	if(isDefined(self.give_packed_weapon) && self.give_packed_weapon == true || isDefined(self.give_double_packed_weapon) && self.give_double_packed_weapon == true) {
 		papText = undefined;
 		papCamo = undefined;
 		papLevel = undefined;
-		if(self.give_packed_weapon == 1) {
+
+		if(self.give_packed_weapon == true) {
 			papText = "pap1";
 			papCamo = self.syn["camos"][self.map_name][0];
 			papLevel = "1";
-		} else if(self.give_double_packed_weapon == 1) {
+		} else if(self.give_double_packed_weapon == true) {
 			papText = "pap2";
 			papCamo = self.syn["camos"][self.map_name][1];
 			papLevel = "2";
@@ -2217,6 +2220,7 @@ give_weapon(weapon, category, index) {
 		} else {
 			max_weapon_num = 3;
 		}
+
 		if(self getWeaponsListPrimaries().size >= max_weapon_num) {
 			self takeWeapon(self getCurrentWeapon());
 		}
@@ -2231,7 +2235,9 @@ give_weapon(weapon, category, index) {
 	} else {
 		self switchToWeaponImmediate(return_weapon_name_with_like_attachments(weapon));
 	}
+
 	wait 1;
+
 	self setWeaponAmmoClip(self getCurrentWeapon(), 999);
 	self setWeaponAmmoClip(self getCurrentWeapon(), 999, "left");
 	self setWeaponAmmoClip(self getCurrentWeapon(), 999, "right");
@@ -2245,9 +2251,11 @@ build_custom_weapon(weapon, camo, extra_attachments) {
 		weapon_attachments = getweaponattachments(weapon_model);
 		weapon_build = array_combine(extra_attachments, weapon_attachments);
 		weapon_custom = self return_weapon_name_with_like_attachments(getweaponbasename(weapon), undefined, weapon_build, 1, camo);
+
 		return weapon_custom;
 	} else {
 		weapon_custom = array_combine(extra_attachments, weapon);
+
 		return weapon_custom;
 	}
 }
@@ -2267,10 +2275,10 @@ drop_weapon() {
 no_target() {
 	self.no_target = !return_toggle(self.no_target);
 	if(self.no_target) {
-		iPrintln("No Target [^2ON^7]");
+		self iPrintln("No Target [^2ON^7]");
 		self.ignoreme = 1;
 	} else {
-		iPrintln("No Target [^1OFF^7]");
+		self iPrintln("No Target [^1OFF^7]");
 		self.ignoreme = 0;
 	}
 }
@@ -2314,10 +2322,16 @@ teleport_zombies() {
 
 one_shot_zombies() {
 	if(!isDefined(self.one_shot_zombies)) {
-		iPrintln("One Shot Zombies [^2ON^7]");
+		self iPrintln("One Shot Zombies [^2ON^7]");
 		self.one_shot_zombies = true;
 		zombies = get_zombies();
-		level.prevHealth = zombies[0].health;
+
+		while(!isDefined(zombies[0])) {
+			wait 0.05;
+		}
+
+		level.prev_health = zombies[0].maxHealth;
+
 		while(isDefined(self.one_shot_zombies)) {
 			foreach(zombie in get_zombies()) {
 				zombie.maxHealth = 1;
@@ -2326,18 +2340,18 @@ one_shot_zombies() {
 			wait 0.01;
 		}
 	} else {
-		iPrintln("One Shot Zombies [^1OFF^7]");
+		self iPrintln("One Shot Zombies [^1OFF^7]");
 		self.one_shot_zombies = undefined;
 		foreach(zombie in get_zombies()) {
-			zombie.maxHealth = level.prevHealth;
-			zombie.health = level.prevHealth;
+			zombie.maxHealth = level.prev_health;
+			zombie.health = level.prev_health;
 		}
 	}
 }
 
 freeze_zombies() {
 	if(!isDefined(self.freeze_zombies)) {
-		iPrintln("Freeze Zombies [^2ON^7]");
+		self iPrintln("Freeze Zombies [^2ON^7]");
 		self.freeze_zombies = true;
 		while(isDefined(self.freeze_zombies)) {
 			foreach(zombie in get_zombies()) {
@@ -2346,7 +2360,7 @@ freeze_zombies() {
 			wait 0.01;
 		}
 	} else {
-		iPrintln("Freeze Zombies [^1OFF^7]");
+		self iPrintln("Freeze Zombies [^1OFF^7]");
 		self.freeze_zombies = undefined;
 		foreach(zombie in get_zombies()) {
 			zombie freezeControls(false);
@@ -2357,12 +2371,12 @@ freeze_zombies() {
 zombies_spawn() {
 	self.zombies_spawn = !return_toggle(self.zombies_spawn);
 	if(self.zombies_spawn) {
-		iPrintln("Disable Zombie Spawns [^2ON^7]");
+		self iPrintln("Disable Zombie Spawns [^2ON^7]");
 		flag_set("pause_wave_progression");
 		level.zombies_paused = 1;
 		level.dont_resume_wave_after_solo_afterlife = 1;
 	} else {
-		iPrintln("Disable Zombie Spawns [^1OFF^7]");
+		self iPrintln("Disable Zombie Spawns [^1OFF^7]");
 		level.dont_resume_wave_after_solo_afterlife = undefined;
 		level.zombies_paused = 0;
 		flag_clear("pause_wave_progression");
@@ -2385,11 +2399,11 @@ set_outline_color(color) {
 	}
 
 	if(!isDefined(self.outline_zombies) && color != "None") {
-		iPrintln("Zombie ESP [^2ON^7]");
+		self iPrintln("Zombie ESP [^2ON^7]");
 		self.outline_zombies = true;
 		outline_zombies_loop();
 	} else if(color == "None") {
-		iPrintln("Zombie ESP [^1OFF^7]");
+		self iPrintln("Zombie ESP [^1OFF^7]");
 		self notify("stop_outline_zombies");
 		self.outline_zombies = undefined;
 		foreach(zombie in get_zombies()) {
@@ -2429,7 +2443,7 @@ set_rank(value) {
 }
 
 set_xp_scale(xpScale) {
-	iPrintln("XP Multiplier Set to [^3" + xpScale + "x^7]");
+	self iPrintln("XP Multiplier Set to [^3" + xpScale + "x^7]");
 	self.xpScale = xpScale;
 	self.weaponxpscale = xpScale;
 }
@@ -2445,7 +2459,7 @@ set_max_weapons() {
 		self setPlayerData("common", "sharedProgression", "weaponLevel", weapon, "cpXP", 54300);
 		self setPlayerData("common", "sharedProgression", "weaponLevel", weapon, "prestige", 3);
 
-		iPrintln("Set ^3" + weapon + "^7 to Max Level");
+		self iPrintln("Set ^3" + weapon + "^7 to Max Level");
 
 		wait 0.175;
 	}
@@ -2470,12 +2484,12 @@ complete_challenges() {
 		if(meritState < meritInfo.size || meritProgress < meritInfo[(meritInfo.size - 1)]) {
 			if(meritProgress < meritInfo[(meritInfo.size - 1)]) {
 				self setPlayerData("cp", "meritProgress", merit, meritInfo[(meritInfo.size - 1)]);
-				iPrintln("Completed Challenge: ^3" + merit);
+				self iPrintln("Completed Challenge: ^3" + merit);
 			}
 
 			if(meritState < meritInfo.size) {
 				self setPlayerData("cp", "meritState", merit, meritInfo.size);
-				iPrintln("Completed Challenge: ^3" + merit);
+				self iPrintln("Completed Challenge: ^3" + merit);
 			}
 
 			wait 0.175;
@@ -2511,9 +2525,9 @@ unlock_soul_keys() {
 	self setPlayerData("cp", "haveSoulKeys", "soul_key_3", 1);
 	self setPlayerData("cp", "haveSoulKeys", "soul_key_4", 1);
 	self setPlayerData("cp", "haveSoulKeys", "soul_key_5", 1);
-	iPrintln("All Soul Keys Given");
+	self iPrintln("All Soul Keys Given");
 	wait 2.5;
-	iPrintln("Activate the Soul Jar to Unlock Perma Director's Cut");
+	self iPrintln("Activate the Soul Jar to Unlock Perma Director's Cut");
 	set_position((-10250, 875, -1630), (0, 90, 0));
 }
 
@@ -2534,16 +2548,16 @@ unlock_talismans() {
 	self setPlayerData("cp", "haveItems", "item_3", 1);
 	self setPlayerData("cp", "haveItems", "item_4", 1);
 	self setPlayerData("cp", "haveItems", "item_5", 1);
-	iPrintln(self.syn["maps"][self.map_name] + " Talisman Unlocked");
+	self iPrintln(self.syn["maps"][self.map_name] + " Talisman Unlocked");
 }
 
 temp_directors_cut() {
 	self.temp_directors_cut = !return_toggle(self.temp_directors_cut);
 	if(self.temp_directors_cut) {
-		iPrintln("Temp Director's Cut Enabled");
+		self iPrintln("Temp Director's Cut Enabled");
 		self setPlayerData("cp", "dc", 1);
 	} else {
-		iPrintln("Temp Director's Cut Disabled");
+		self iPrintln("Temp Director's Cut Disabled");
 		self setPlayerData("cp", "dc", 0);
 	}
 }
@@ -2558,10 +2572,10 @@ give_tickets(value) {
 show_dischord_targets() {
 	self.show_dischord_targets = !return_toggle(self.show_dischord_targets);
 	if(self.show_dischord_targets) {
-		iPrintln("Show Dischord Targets [^2ON^7]");
+		self iPrintln("Show Dischord Targets [^2ON^7]");
 		self.wearing_dischord_glasses = 1;
 	} else {
-		iPrintln("Show Dischord Targets [^1OFF^7]");
+		self iPrintln("Show Dischord Targets [^1OFF^7]");
 		self.wearing_dischord_glasses = 0;
 	}
 }
@@ -2571,10 +2585,10 @@ show_dischord_targets() {
 cycle_ufo_colors() {
 	self.cycle_ufo_colors = !return_toggle(self.cycle_ufo_colors);
 	if(self.cycle_ufo_colors) {
-		iPrintln("Cycle UFO Colors [^2ON^7]");
+		self iPrintln("Cycle UFO Colors [^2ON^7]");
 		self thread cycle_ufo_loop();
 	} else {
-		iPrintln("Cycle UFO Colors [^1OFF^7]");
+		self iPrintln("Cycle UFO Colors [^1OFF^7]");
 		self notify("stop_cycle_ufo_colors");
 	}
 }
@@ -2645,10 +2659,10 @@ move_ufo_to_spawn() {
 ufo_follow_player() {
 	self.ufo_follow_player = !return_toggle(self.ufo_follow_player);
 	if(self.ufo_follow_player) {
-		iPrintln("UFO Follows Player [^2ON^7]");
+		self iPrintln("UFO Follows Player [^2ON^7]");
 		self thread ufo_follow_player_loop();
 	} else {
-		iPrintln("UFO Follows Player [^1OFF^7]");
+		self iPrintln("UFO Follows Player [^1OFF^7]");
 		self notify("stop_ufo_follow_player");
 	}
 }
@@ -2738,11 +2752,11 @@ fuse_pick_up_monitor(fuse_1, fuse_2) {
 enable_rave_mode() {
 	self.enable_rave_mode = !return_toggle(self.enable_rave_mode);
 	if(self.enable_rave_mode) {
-		iPrintln("Rave Mode [^2ON^7]");
+		self iPrintln("Rave Mode [^2ON^7]");
 		self.rave_mode = 1;
 		self visionsetnakedforplayer("cp_rave_rave_mode", 0.1);
 	} else {
-		iPrintln("Rave Mode [^1OFF^7]");
+		self iPrintln("Rave Mode [^1OFF^7]");
 		self.rave_mode = 0;
 		self visionsetnakedforplayer("", 0.1);
 	}
@@ -2757,10 +2771,10 @@ complete_vlad() {
 unlimited_chi() {
 	self.unlimited_chi = !return_toggle(self.unlimited_chi);
 	if(self.unlimited_chi) {
-		iPrintln("Unlimited Chi [^2ON^7]");
+		self iPrintln("Unlimited Chi [^2ON^7]");
 		self.unlimited_chi = 1;
 	} else {
-		iPrintln("Unlimited Chi [^1OFF^7]");
+		self iPrintln("Unlimited Chi [^1OFF^7]");
 		self.unlimited_chi = 0;
 	}
 }
@@ -2770,13 +2784,13 @@ unlimited_chi() {
 attack_toggle_full_color() {
 	self.full_color = !return_toggle(self.full_color);
 	if(self.full_color) {
-		iPrintln("Full Color [^2ON^7]");
+		self iPrintln("Full Color [^2ON^7]");
 		level.current_vision_set = "cp_town_color";
 		level.vision_set_override = level.current_vision_set;
 		self visionsetnakedforplayer("cp_town_color", 1);
 		level.film_grain_off = 1;
 	} else {
-		iPrintln("Full Color [^1OFF^7]");
+		self iPrintln("Full Color [^1OFF^7]");
 		level.current_vision_set = "cp_town_bw";
 		level.vision_set_override = level.current_vision_set;
 		self visionsetnakedforplayer("cp_town_bw", 1);

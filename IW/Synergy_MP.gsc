@@ -1160,7 +1160,7 @@ menu_option() {
 		case "All Players":
 			self set_title(menu, menu.size);
 
-			foreach(player in level.players){
+			foreach(player in level.players) {
 				self add_option(player.name, undefined, ::new_menu, "Player Option");
 			}
 
@@ -1298,14 +1298,15 @@ menu_option() {
 			break;
 	}
 }
+
 // Basic Options
 
 god_mode() {
 	self.god_mode = !return_toggle(self.god_mode);
 	if(self.god_mode) {
-		iPrintString("God Mode [^2ON^7]");
+		self iPrintString("God Mode [^2ON^7]");
 	} else {
-		iPrintString("God Mode [^1OFF^7]");
+		self iPrintString("God Mode [^1OFF^7]");
 	}
 }
 
@@ -1315,7 +1316,7 @@ frag_no_clip() {
 
 	if(!isDefined(self.frag_no_clip)) {
 		self.frag_no_clip = true;
-		iPrintString("Frag No Clip [^2ON^7], Press ^3[{+frag}]^7 to Enter and ^3[{+melee}]^7 to Exit");
+		self iPrintString("Frag No Clip [^2ON^7], Press ^3[{+frag}]^7 to Enter and ^3[{+melee}]^7 to Exit");
 		while (isDefined(self.frag_no_clip)) {
 			if(self fragButtonPressed()) {
 				if(!isDefined(self.frag_no_clip_loop)) {
@@ -1326,7 +1327,7 @@ frag_no_clip() {
 		}
 	} else {
 		self.frag_no_clip = undefined;
-		iPrintString("Frag No Clip [^1OFF^7]");
+		self iPrintString("Frag No Clip [^1OFF^7]");
 	}
 }
 
@@ -1375,10 +1376,10 @@ frag_no_clip_loop() {
 infinite_ammo() {
 	self.infinite_ammo = !return_toggle(self.infinite_ammo);
 	if(self.infinite_ammo) {
-		iPrintString("Infinite Ammo [^2ON^7]");
+		self iPrintString("Infinite Ammo [^2ON^7]");
 		self thread infinite_ammo_loop();
 	} else {
-		iPrintString("Infinite Ammo [^1OFF^7]");
+		self iPrintString("Infinite Ammo [^1OFF^7]");
 		self notify("stop_infinite_ammo");
 	}
 }
@@ -1402,12 +1403,12 @@ infinite_ammo_loop() {
 exo_movement() {
 	self.exo_movement = !return_toggle(self.exo_movement);
 	if(self.exo_movement) {
-		iPrintString("Exo Movement [^1OFF^7]");
+		self iPrintString("Exo Movement [^1OFF^7]");
 		self allowdoublejump(0);
 		self allowwallrun(0);
 		self allowdodge(0);
 	} else {
-		iPrintString("Exo Movement [^2ON^7]");
+		self iPrintString("Exo Movement [^2ON^7]");
 		self allowdoublejump(1);
 		self allowwallrun(1);
 		self allowdodge(1);
@@ -1437,13 +1438,13 @@ infinite_boost_loop() {
 out_of_bounds() {
 	self.out_of_bounds = !return_toggle(self.out_of_bounds);
 	if(self.out_of_bounds) {
-		iPrintString("Disable Out of Bounds Popup [^2ON^7]");
+		self iPrintString("Disable Out of Bounds Popup [^2ON^7]");
 		foreach(barrier in self.out_of_bounds_barriers) {
 			barrier.oldorigin = barrier.origin;
 			barrier.origin = (0, 0, 999999);
 		}
 	} else {
-		iPrintString("Disable Out of Bounds Popup [^1OFF^7]");
+		self iPrintString("Disable Out of Bounds Popup [^1OFF^7]");
 		foreach(barrier in self.out_of_bounds_barriers) {
 			barrier.origin = barrier.oldorigin;
 		}
@@ -1453,10 +1454,10 @@ out_of_bounds() {
 earnable_nuke() {
 	self.earnable_nuke = !return_toggle(self.earnable_nuke);
 	if(self.earnable_nuke) {
-		iPrintString("Earnable Nuke [^2ON^7]");
+		self iPrintString("Earnable Nuke [^2ON^7]");
 		self thread earnable_nuke_loop();
 	} else {
-		iPrintString("Earnable Nuke [^1OFF^7]");
+		self iPrintString("Earnable Nuke [^1OFF^7]");
 		self notify("stop_earnable_nuke");
 	}
 }
@@ -1489,11 +1490,11 @@ earnable_nuke_loop() {
 fullbright() {
 	self.fullbright = !return_toggle(self.fullbright);
 	if(self.fullbright) {
-		iPrintString("Fullbright [^2ON^7]");
+		self iPrintString("Fullbright [^2ON^7]");
 		setDvar("r_fullbright", 1);
 		wait 0.01;
 	} else {
-		iPrintString("Fullbright [^1OFF^7]");
+		self iPrintString("Fullbright [^1OFF^7]");
 		setDvar("r_fullbright", 0);
 		wait 0.01;
 	}
@@ -1502,10 +1503,10 @@ fullbright() {
 third_person() {
 	self.third_person = !return_toggle(self.third_person);
 	if(self.third_person) {
-		iPrintString("Third Person [^2ON^7]");
+		self iPrintString("Third Person [^2ON^7]");
 		setDvar("camera_thirdPerson", 1);
 	} else {
-		iPrintString("Third Person [^1OFF^7]");
+		self iPrintString("Third Person [^1OFF^7]");
 		setDvar("camera_thirdPerson", 0);
 	}
 }
@@ -1594,7 +1595,7 @@ drop_weapon() {
 
 // Account Options
 
-set_prestige(value){
+set_prestige(value) {
 	self setPlayerData("mp", "progression", "playerLevel", "prestige", value);
 }
 
@@ -1604,7 +1605,7 @@ set_rank(value) {
 }
 
 set_xp_scale(xpScale) {
-	iPrintString("XP Multiplier Set to [^3" + xpScale + "x^7]");
+	self iPrintString("XP Multiplier Set to [^3" + xpScale + "x^7]");
 	setDvar("online_mp_xpscale", xpScale);
 	setDvar("online_mp_party_xpscale", xpScale);
 	setDvar("online_mp_weapon_xpscale", xpScale);
@@ -1623,7 +1624,7 @@ set_max_weapons() {
 		self setPlayerData("common", "sharedProgression", "weaponLevel", weapon, "mpXP", 54300);
 		self setPlayerData("common", "sharedProgression", "weaponLevel", weapon, "prestige", 3);
 
-		iPrintString("Set ^3" + weapon + "^7 to Max Level");
+		self iPrintString("Set ^3" + weapon + "^7 to Max Level");
 
 		wait 0.175;
 	}
@@ -1688,26 +1689,28 @@ set_menu_rainbow() {
 		self.menu["border"] thread start_rainbow();
 		self.menu["separator_1"] thread start_rainbow();
 		self.menu["separator_2"] thread start_rainbow();
-		self.menu["border"].color = self.color_theme;
-		self.menu["separator_1"].color = self.color_theme;
-		self.menu["separator_2"].color = self.color_theme;
+		self.menu["border"].color = level.rainbow_color;
+		self.menu["separator_1"].color = level.rainbow_color;
+		self.menu["separator_2"].color = level.rainbow_color;
 	}
 }
 
 set_menu_color(value, color) {
 	if(color == "Red") {
 		self.menu_color_red = value;
-		iPrintString(color + " Changed to " + value);
+		self iPrintString(color + " Changed to " + value);
 	} else if(color == "Green") {
 		self.menu_color_green = value;
-		iPrintString(color + " Changed to " + value);
+		self iPrintString(color + " Changed to " + value);
 	} else if(color == "Blue") {
 		self.menu_color_blue = value;
-		iPrintString(color + " Changed to " + value);
+		self iPrintString(color + " Changed to " + value);
 	} else {
-		iPrintString(value + " | " + color);
+		self iPrintString(value + " | " + color);
 	}
+
 	self.color_theme = (self.menu_color_red / 255, self.menu_color_green / 255, self.menu_color_blue / 255);
+
 	self.menu["border"] notify("stop_rainbow");
 	self.menu["separator_1"] notify("stop_rainbow");
 	self.menu["separator_2"] notify("stop_rainbow");
@@ -1795,7 +1798,7 @@ clean_name(name) {
 }
 
 print_player_name(target) {
-	iPrintString(target);
+	self iPrintString(target);
 }
 
 commit_suicide(target) {
@@ -1829,5 +1832,5 @@ set_difficulty_loop(difficulty, target) {
 }
 
 get_difficulty(target) {
-	iPrintString(target.difficulty);
+	self iPrintString(target.difficulty);
 }

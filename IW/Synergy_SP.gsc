@@ -1237,6 +1237,7 @@ menu_option() {
 	    break;
 	}
 }
+
 // Basic Options
 
 god_mode() {
@@ -1538,9 +1539,9 @@ set_menu_rainbow() {
 	  self.menu["border"] thread start_rainbow();
 	  self.menu["separator_1"] thread start_rainbow();
 	  self.menu["separator_2"] thread start_rainbow();
-	  self.menu["border"].color = self.color_theme;
-	  self.menu["separator_1"].color = self.color_theme;
-	  self.menu["separator_2"].color = self.color_theme;
+	  self.menu["border"].color = level.rainbow_color;
+	  self.menu["separator_1"].color = level.rainbow_color;
+	  self.menu["separator_2"].color = level.rainbow_color;
 	}
 }
 
@@ -1557,7 +1558,9 @@ set_menu_color(value, color) {
 	} else {
 	  iPrintString(value + " | " + color);
 	}
+
 	self.color_theme = (self.menu_color_red / 255, self.menu_color_green / 255, self.menu_color_blue / 255);
+
 	self.menu["border"] notify("stop_rainbow");
 	self.menu["separator_1"] notify("stop_rainbow");
 	self.menu["separator_2"] notify("stop_rainbow");
