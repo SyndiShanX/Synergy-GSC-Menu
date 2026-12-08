@@ -89,7 +89,6 @@ function initial_variables() {
 	self.syn_menu_color_blue = 0;
 
 	self.syn_hitmarker_color = (1, 1, 1);
-	self.syn_kill_hitmarker_color = (1, 0.15, 0);
 
 	self.syn_cursor_index = 0;
 	self.syn_scrolling_offset = 0;
@@ -114,7 +113,7 @@ function initial_variables() {
 	self.syn_stamin_up_sprintequipment = true;
 
 	if(!isDefined(level.syn_arrays_defined)) {
-		level.hitmarker_callbacks_registered = false;
+		level.syn_hitmarker_callbacks_registered = false;
 
 		// Visions
 
@@ -1834,7 +1833,6 @@ function menu_option() {
 			self add_increment("Hitmarker Scale", undefined, &set_hitmarker_scale, 1, 0.25, 2.5, 0.25);
 
 			self add_array("Hitmarker Color", "Set Hitmarker Color", &set_hitmarker_color, array("White", "Red", "Orange", "Yellow", "Green", "Blue", "Pink", "Purple", "Aqua"), true);
-			self add_array("Kill Hitmarker Color", "Set Kill Hitmarker Color", &set_kill_hitmarker_color, array("White", "Red", "Orange", "Yellow", "Green", "Blue", "Pink", "Purple", "Aqua"), true);
 
 			break;
 		case "Spawn Zombies":
@@ -3392,43 +3390,42 @@ function reset_zombie_health_cap() {
 
 function enable_hitmarkers() {
 	self.syn_enable_hitmarkers = !return_toggle(self.syn_enable_hitmarkers);
-	if(self.syn_enable_hitmarkers && !level.hitmarker_callbacks_registered) {
+	if(self.syn_enable_hitmarkers && !level.syn_hitmarker_callbacks_registered) {
 		zm::register_zombie_damage_override_callback(&hitmarker);
 		zm_spawner::register_zombie_death_event_callback(&kill_hitmarker);
-		level.hitmarker_callbacks_registered = true;
+		self.syn_kill_hitmarker_overrride = false;
+		level.syn_hitmarker_callbacks_registered = true;
 	}
 }
 
 function hitmarker(will_be_killed, inflictor, attacker, damage, flags, means_of_death, weapon, point, direction, hit_location, offset_time, damage_from_underneath, surface_normal) {
-	wait 0.05;
-	if(isDefined(self) && !(isDefined(self.kill_hitmarker_override) && self.kill_hitmarker_override)) {
-		if((isDefined(attacker) && isPlayer(attacker)) && (isDefined(attacker.syn_enable_hitmarkers) && attacker.syn_enable_hitmarkers)) {
-			if(isDefined(attacker.hud_damageFeedback)) {
-				attacker.hud_damageFeedback.color = attacker.syn_hitmarker_color;
-				attacker thread update_hitmarker("damage_feedback", "");
-			}
+	if(will_be_killed) {
+		return;
+	}
+	
+	wait 0.1;
+	
+	if(isDefined(self) && (isDefined(attacker) && isPlayer(attacker)) && (isDefined(attacker.syn_enable_hitmarkers) && attacker.syn_enable_hitmarkers)) {
+		if(isDefined(attacker.hud_damageFeedback) && !attacker.syn_kill_hitmarker_overrride) {
+			attacker thread update_hitmarker("damage_feedback", "", attacker.syn_hitmarker_color);
 		}
 	}
 }
 
 function kill_hitmarker(attacker) {
 	if(isDefined(self) && (isDefined(attacker) && isPlayer(attacker)) && (isDefined(attacker.syn_enable_hitmarkers) && attacker.syn_enable_hitmarkers)) {
-		self.kill_hitmarker_override = true;
-
 		if(isDefined(attacker.hud_damageFeedback)) {
-			attacker.hud_damageFeedback.color = attacker.syn_kill_hitmarker_color;
-			attacker thread update_hitmarker("damage_feedback", "");
-		}
-
-		wait 0.1;
-
-		if(isDefined(self)) {
-			self.kill_hitmarker_override = undefined;
+			attacker.syn_kill_hitmarker_overrride = true;
+			attacker thread update_hitmarker("damage_feedback_glow_orange", "", undefined);
+			
+			wait 0.5;
+			
+			attacker.syn_kill_hitmarker_overrride = false;
 		}
 	}
 }
 
-function update_hitmarker(icon, sound) {
+function update_hitmarker(icon, sound, color) {
 	if(!isPlayer(self)) {
 	  return;
 	}
@@ -3447,10 +3444,24 @@ function update_hitmarker(icon, sound) {
 		self.hud_damageFeedback.x = (-0.5 * width);
 		self.hud_damageFeedback.y = (-0.25 * height);
 
-	  self.hud_damageFeedback.alpha = 1;
-	  self.hud_damageFeedback fadeOverTime(1);
-	  self.hud_damageFeedback.alpha = 0;
+	  self thread fade_hitmarker(color);
 	}
+}
+
+function fade_hitmarker(color) {
+	self notify("hitmarker_fade");
+  self endon("hitmarker_fade");
+  self endon("disconnect");
+	
+	if(isDefined(color)) {
+		self.hud_damageFeedback.color = color;
+	} else {
+		self.hud_damageFeedback.color = (1, 1, 1);
+	}
+	
+	self.hud_damageFeedback.alpha = 1;
+	self.hud_damageFeedback fadeOverTime(1);
+	self.hud_damageFeedback.alpha = 0;
 }
 
 function set_hitmarker_scale(value) {
@@ -3478,28 +3489,6 @@ function set_hitmarker_color(color) {
 		self.syn_hitmarker_color = (0.62, 0.31, 1);
 	} else if(color == "Aqua") {
 		self.syn_hitmarker_color = (0, 1, 1);
-	}
-}
-
-function set_kill_hitmarker_color(color) {
-	if(color == "White") {
-		self.syn_kill_hitmarker_color = (1, 1, 1);
-	} else if(color == "Red") {
-		self.syn_kill_hitmarker_color = (1, 0.15, 0);
-	} else if(color == "Orange") {
-		self.syn_kill_hitmarker_color = (1, 0.52, 0.21);
-	} else if(color == "Yellow") {
-		self.syn_kill_hitmarker_color = (1, 1, 0);
-	} else if(color == "Green") {
-		self.syn_kill_hitmarker_color = (0, 0.8, 0);
-	} else if(color == "Blue") {
-		self.syn_kill_hitmarker_color = (0, 0.58, 1);
-	} else if(color == "Pink") {
-		self.syn_kill_hitmarker_color = (1, 0.5, 0.84);
-	} else if(color == "Purple") {
-		self.syn_kill_hitmarker_color = (0.62, 0.31, 1);
-	} else if(color == "Aqua") {
-		self.syn_kill_hitmarker_color = (0, 1, 1);
 	}
 }
 
