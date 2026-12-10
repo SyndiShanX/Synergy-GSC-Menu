@@ -60,16 +60,16 @@ initial_variables() {
 	self.scrolling_offset = 0;
 	self.previous_scrolling_offset = 0;
 	self.previous_option = undefined;
-	
+
 	if(!isDefined(level.arrays_defined)) {
-	
+
 		// Visions
-	
+
 		level.syn["visions"][0] = ["", "mp_comeback", "mp_comeback_osp", "mp_comeback_drone", "mp_comeback_warbird", "coup_sunblind", "mp_recovery", "mp_zombie_lab_infected", "mp_zombie_lab_infected_crazy"];
 		level.syn["visions"][1] = ["None", "Comeback", "Comeback OSP", "Comeback Drone", "Comeback Warbird", "Coup Sunblind", "Recovery", "mp_zombie_lab_infected", "mp_zombie_lab_infected_crazy"];
-	
+
 		// Weapons
-	
+
 		level.syn["weapons"]["assault_rifles"][0] =   ["iw5_bal27zm_mp", "iw5_ak12zm_mp", "iw5_arx160zm_mp", "iw5_hbra3zm_mp", "iw5_himarzm_mp", "iw5_m182sprzm_mp", "iw5_dlcgun1zm_mp"];
 		level.syn["weapons"]["sub_machine_guns"][0] = ["iw5_mp11zm_mp", "iw5_asm1zm_mp", "iw5_sn6zm_mp", "iw5_sac3zm_mp_akimbosac3", "iw5_hmr9zm_mp"];
 		level.syn["weapons"]["sniper_rifles"][0] =    ["iw5_gm6zm_mp_gm6scope"];
@@ -78,7 +78,7 @@ initial_variables() {
 		level.syn["weapons"]["pistols"][0] =          ["iw5_titan45zm_mp", "iw5_rw1zm_mp", "iw5_vbrzm_mp"];
 		level.syn["weapons"]["launchers"][0] =        ["iw5_exocrossbowzm_mp", "iw5_mahemzm_mp_mahemscopebase"];
 		level.syn["weapons"]["equipment"][0] =        ["frag_grenade_zombies_mp", "contact_grenade_zombies_mp", "distraction_drone_zombie_mp", "dna_aoe_grenade_zombie_mp", "explosive_drone_zombie_mp"];
-	
+
 		level.syn["weapons"]["assault_rifles"][1] =   ["Bal-27", "AK12", "ARX-160", "HBRa3", "IMR", "MK14", "AE4"];
 		level.syn["weapons"]["sub_machine_guns"][1] = ["MP11", "ASM1", "SN6", "SAC3", "AMR9"];
 		level.syn["weapons"]["sniper_rifles"][1] =    ["Lynx"];
@@ -89,20 +89,20 @@ initial_variables() {
 		level.syn["weapons"]["equipment"][1] =        ["Frag Grenade", "Contact Grenade", "Distraction Drone", "Nano Swarm", "Explosive Drone"];
 
 		// Powerups
-	
+
 		level.syn["powerups"][0] = ["nuke", "ammo", "insta_kill", "double_points", "fire_sale", "trap"];
 		level.syn["powerups"][1] = ["Nuke", "Max Ammo", "Insta Kill", "Double Points", "Fire Sale", "Security"];
-	
+
 		// Attachments
-	
+
 		level.syn["attachments"][0] = ["opticstargetenhancer", "quickdraw"];
 		level.syn["attachments"][1] = ["Target Enhancer", "Quickdraw", "Extended Mags"];
-	
+
 		// Camos
-	
+
 		level.syn["camos"][0] = ["camo23", "camo07", "camo14", "camo03", "camo02", "camo04", "camo05", "camo06", "camo25", "camo08", "camo12", "camo10", "camo11", "camo24", "camo18", "camo13", "camo09", "camo15", "camo17"];
 		level.syn["camos"][1] = ["Mk 2", "Mk 3", "Mk 4", "Mk 5", "Mk 6", "Mk 7", "Mk 8", "Mk 9", "Mk 10", "Mk 11", "Mk 12", "Mk 13", "Mk 14", "Mk 15", "Mk16", "Mk 17", "Mk 18", "Mk 19", "Mk 20"];
-		
+
 		level.arrays_defined = true;
 	}
 }
@@ -543,7 +543,7 @@ update_element_positions() {
 	self.menu["submenu_icons"].y = (self.y_offset + 15);
 
 	self.menu["slider_text"].x = (self.x_offset + 132.5);
-	self.menu["slider_text"].y = ((self.y_offset + 4) + (((self.cursor_index + 1) - self.scrolling_offset) * 15));
+	self.menu["slider_text"].y = ((self.y_offset + 4) + (((self.cursor_index + 1) - self.scrolling_offset) * 12));
 
 	self.menu["slider"].x = self.x_offset;
 	self.menu["slider"].y = (self.y_offset + (((self.cursor_index + 1) - self.scrolling_offset) * 12) + 3);
@@ -987,9 +987,9 @@ set_options() {
 
 	for(i = 1; i <= self.option_limit; i++) {
 		self.menu["toggle_" + i].alpha = 0;
-		self.menu["submenu_icon_" + i].alpha = 0;
 
-		self.menu["option_" + i] set_text("");
+		self.menu["options"] add_text("", i);
+    self.menu["submenu_icons"] add_text("", i);
 	}
 
 	update_element_positions();
@@ -1038,7 +1038,7 @@ set_options() {
 					slider_text = self.structure[x].array[self.slider[(self.current_menu + "_" + x)]];
 				}
 
-				self.menu["slider_text_" + i] set_text(slider_text);
+				self.menu["slider_text"] set_text(slider_text);
 			} else if(isDefined(self.structure[x].increment) && (self.cursor_index) == x) {
 				if(!isDefined(self.slider[(self.current_menu + "_" + x)])) {
 					self.slider[(self.current_menu + "_" + x)] = 0;
@@ -1090,6 +1090,58 @@ menu_option() {
 	    self add_option("Basic Options", undefined, ::new_menu, "Basic Options");
 	    self add_option("Fun Options", undefined, ::new_menu, "Fun Options");
 	    self add_option("Weapon Options", undefined, ::new_menu, "Weapon Options");
+	    self add_option("Powerup Options", undefined, ::new_menu, "Powerup Options");
+	    self add_option("Menu Options", undefined, ::new_menu, "Menu Options");
+	    self add_option("All Players", undefined, ::new_menu, "All Players");
+
+	    break;
+	  case "Basic Options":
+	    self add_menu(menu);
+
+	    self add_toggle("    God Mode", "Makes you Invincible", ::god_mode, self.god_mode);
+	    self add_toggle("    Frag No Clip", "Fly through the Map using (^3[{+frag}]^7)", ::frag_no_clip, self.frag_no_clip);
+	    self add_toggle("    Infinite Ammo", "Gives you Infinite Ammo and Infinite Grenades", ::infinite_ammo, self.infinite_ammo);
+
+	    self add_increment("Set Points", undefined, ::set_points, 500, 0, 65500, 500);
+
+	    break;
+	  case "Fun Options":
+	    self add_menu(menu);
+
+	    self add_toggle("    Fullbright", "Removes all Shadows and Lighting", ::fullbright, self.fullbright);
+	    self add_toggle("    Third Person", undefined, ::third_person, self.third_person);
+
+	    self add_increment("Set Speed", undefined, ::set_speed, 190, 190, 1190, 50);
+	    self add_increment("Set Timescale", undefined, ::set_timescale, 1, 1, 10, 1);
+	    self add_increment("Set Gravity", undefined, ::set_gravity, 800, 40, 800, 10);
+
+	    self add_option("Visions", undefined, ::new_menu, "Visions");
+
+	    break;
+	  case "Weapon Options":
+	    self add_menu(menu);
+
+	    self add_option("Give Weapons", undefined, ::new_menu, "Give Weapons");
+
+	    self add_toggle("    Give Pack-a-Punched Weapons", "Weapons Given will be Pack-a-Punched", ::give_packed_weapon, self.give_packed_weapon);
+	    self add_toggle("    Give Max Pack-a-Punched Weapons", "Weapons Given will be Pack-a-Punched to Mk.25", ::give_max_packed_weapon, self.give_max_packed_weapon);
+
+			self add_option("Pack-a-Punch Current Weapon", "Held Weapon will be Pack-a-Punched", ::pack_weapon, self getCurrentWeapon(), "increase");
+			self add_option("Un-Pack-a-Punch Current Weapon", "Held Weapon will be Un-Pack-a-Punched", ::pack_weapon, self getCurrentWeapon(), "decrease");
+			self add_option("Max Pack-a-Punch Current Weapon", "Held Weapon will be Pack-a-Punched to Mk.25", ::max_pack_weapon, self getCurrentWeapon());
+
+	    self add_option("Take Current Weapon", undefined, ::take_weapon);
+	    self add_option("Drop Current Weapon", undefined, ::drop_weapon);
+
+	    break;
+	  case "Powerup Options":
+	    self add_menu(menu);
+
+	    self add_toggle("    Shoot Powerups", undefined, ::shoot_powerups, self.shoot_powerups);
+
+	    for(i = 0; i < level.syn["powerups"][0].size; i++) {
+	      self add_option("Spawn " + level.syn["powerups"][1][i], undefined, ::spawn_powerup, level.syn["powerups"][0][i]);
+	    }
 
 	    break;
 	  case "Menu Options":
@@ -1137,16 +1189,6 @@ menu_option() {
 	    } else {
 	      self add_option("Player not found");
 	    }
-
-	    break;
-	  case "Give Perks":
-	    self add_menu(menu);
-
-
-	    break;
-	  case "Take Perks":
-	    self add_menu(menu);
-
 
 	    break;
 	  case "Give Weapons":
@@ -1339,31 +1381,12 @@ infinite_ammo_loop() {
 }
 
 set_points(value) {
-	self.moneycurrent = value;
+	self.moneyCurrent = value;
+	self.score = value;
+	maps\mp\_utility::setPersStat("score", value);
 }
 
 // Fun Options
-
-freeze_box() {
-	self.freeze_box = !return_toggle(self.freeze_box);
-	if(self.freeze_box) {
-		self iPrintlnBold("Freeze Box [^2ON^7]");
-	  self thread freeze_box_loop();
-	} else {
-		self iPrintlnBold("Freeze Box [^1OFF^7]");
-	  level notify("stop_freeze_box");
-	}
-}
-
-freeze_box_loop() {
-	self endon("death");
-	self endon("disconnect");
-	self endon("stop_freeze_box");
-	for(;;) {
-	  flag_clear("magic_box_moved");
-	  wait 0.1;
-	}
-}
 
 fullbright() {
 	self.fullbright = !return_toggle(self.fullbright);
@@ -1540,7 +1563,7 @@ set_menu_rainbow() {
 	  self.menu["separator_2"].color = level.rainbow_color;
 	}
 }
-	
+
 set_menu_color(value, color) {
 	if(color == "Red") {
 	  self.menu_color_red = value;
@@ -1554,9 +1577,9 @@ set_menu_color(value, color) {
 	} else {
 		self iPrintlnBold(value + " | " + color);
 	}
-	
+
 	self.color_theme = (self.menu_color_red / 255, self.menu_color_green / 255, self.menu_color_blue / 255);
-	
+
 	self.menu["border"] notify("stop_rainbow");
 	self.menu["separator_1"] notify("stop_rainbow");
 	self.menu["separator_2"] notify("stop_rainbow");
@@ -1594,19 +1617,59 @@ give_max_packed_weapon() {
 	}
 }
 
+pack_weapon(weapon, mode) {
+  if((isDefined(self.inLastStand) && self.inLastStand == 1) || (isDefined(self.isCarrying) && self.isCarrying == 1) || (isDefined(self.hasBomb) && self.hasBomb == 1)) {
+    while(self.inLastStand == 1 || self.isCarrying == 1 || self.hasBomb == 1) {
+      wait 0.1;
+    }
+  }
+
+  base_weapon = getWeaponBaseName(weapon);
+
+  if(!maps\mp\zombies\_util::hasZombieWeaponState(self, base_weapon)) {
+    self.weaponState[base_weapon]["level"] = 1;
+  }
+
+	if(mode == "increase") {
+		if(self.weaponState[base_weapon]["level"] < 20) {
+			maps\mp\zombies\_wall_buys::setWeaponLevel(self, weapon, self.weaponState[base_weapon]["level"] + 1);
+		} else if(self.weaponState[base_weapon]["level"] == 20) {
+			maps\mp\zombies\_wall_buys::setWeaponLevel(self, weapon, 25);
+		} else {
+			return;
+		}
+		self.numUpgrades++;
+  } else if(mode == "decrease") {
+		if(self.weaponState[base_weapon]["level"] <= 20 && self.weaponState[base_weapon]["level"] > 1) {
+			maps\mp\zombies\_wall_buys::setWeaponLevel(self, weapon, self.weaponState[base_weapon]["level"] - 1);
+		} else if(self.weaponState[base_weapon]["level"] == 25) {
+			maps\mp\zombies\_wall_buys::setWeaponLevel(self, weapon, 20);
+		} else {
+			return;
+		}
+		self.numUpgrades--;
+	}
+
+  thread maps\mp\zombies\_zombies_audio::playerWeaponUpgrade(0, self.weaponState[base_weapon]["level"]);
+}
+
+max_pack_weapon(weapon) {
+	self.weaponState[getWeaponBaseName(weapon)]["level"] = 20;
+	self pack_weapon(weapon, "increase");
+}
+
 give_grenade(grenade) {
 	maps\mp\zombies\_wall_buys::giveZombieEquipment(self, grenade, 0);
 }
 
-give_weapon(weapon) {
-	weapon = getWeaponBaseName(weapon);
-
+give_weapon(weapon_name) {
+	weapon = getWeaponBaseName(weapon_name);
 
 	if(!self hasWeapon(weapon) || isDefined(self.pack_weapon) && self.pack_weapon == true) {
 	  max_weapon_num = 2;
 	  saved_weapon = undefined;
 
-	  switch(weapon) {
+	  switch(weapon_name) {
 	    case "frag_grenade_zombies_mp":
 	    case "contact_grenade_zombies_mp":
 	    case "distraction_drone_zombie_mp":
@@ -1636,6 +1699,16 @@ give_weapon(weapon) {
 	  }
 	} else {
 	  self switchToWeaponImmediate(weapon);
+	}
+
+	if(isDefined(self.give_max_packed_weapon) && self.give_max_packed_weapon == true) {
+		wait 0.25;
+		self.weaponState[getWeaponBaseName(weapon_name)]["level"] = 20;
+		self pack_weapon(weapon, "increase");
+	} else if(isDefined(self.give_packed_weapon) && self.give_packed_weapon == true || isDefined(self.pack_weapon) && self.pack_weapon == true) {
+		wait 0.25;
+		self.weaponState[getWeaponBaseName(weapon_name)]["level"] = 1;
+		self pack_weapon(weapon, "increase");
 	}
 
 	self.pack_weapon = false;
@@ -1692,13 +1765,13 @@ one_shot_zombies() {
 		self iPrintlnBold("One Shot Zombies [^2ON^7]");
 	  self.one_shot_zombies = true;
 	  zombies = get_zombies();
-		
+
 		while(!isDefined(zombies[0])) {
 			wait 0.05;
 		}
 
 		level.prev_health = zombies[0].maxHealth;
-		
+
 	  while(isDefined(self.one_shot_zombies)) {
 	    foreach(zombie in get_zombies()) {
 	      zombie.maxHealth = 1;
