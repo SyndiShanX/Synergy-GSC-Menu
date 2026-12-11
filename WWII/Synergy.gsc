@@ -2685,7 +2685,7 @@ reset_zombie_health_cap() {
 	wait 0.5;
 	level.zombie_health = calculate_health(level.currentWave);
 	foreach(zombie in get_zombies()) {
-		if(zombie._id_0A4B == "zombie_generic") {
+		if(zombie.agent_type == "zombie_generic") {
 			zombie.maxHealth = level.zombie_health;
 			zombie.health = level.zombie_health;
 		}
@@ -2705,7 +2705,7 @@ zombie_health_cap_loop(round, health_cap) {
 	for(;;) {
 		if(round < level.currentWave) {
 			foreach(zombie in get_zombies()) {
-				if(zombie._id_0A4B == "zombie_generic") {
+				if(zombie.agent_type == "zombie_generic") {
 					if(zombie.maxHealth > health_cap) {
 						zombie.maxHealth = health_cap;
 					}
@@ -2740,16 +2740,16 @@ set_outline_color(color) {
 	}
 
 	if(!isDefined(self.outline_zombies) && color != "None") {
-		self iPrintString("Zombie ESP [^2ON^7]");
+		self iPrintString("Zombie Outline [^2ON^7]");
 		self.outline_zombies = true;
 		outline_zombies_loop();
 	} else if(color == "None") {
-		self iPrintString("Zombie ESP [^1OFF^7]");
+		self iPrintString("Zombie Outline [^1OFF^7]");
 		self notify("stop_outline_zombies");
 		self.outline_zombies = undefined;
 		wait 0.3;
 		foreach(zombie in get_zombies()) {
-			zombie hudoutlinedisableforclient(self);
+			zombie hudOutlineDisableForClient(self);
 		}
 	}
 }
@@ -2760,7 +2760,7 @@ outline_zombies_loop() {
 
 	for(;;) {
 		foreach(zombie in get_zombies()) {
-			zombie hudoutlineenableforclient(self, self.outline_color, 1);
+			zombie hudOutlineEnableForClient(self, self.outline_color, 1);
 		}
 		wait 0.2;
 	}
