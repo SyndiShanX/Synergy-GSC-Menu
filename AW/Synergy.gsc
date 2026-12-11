@@ -92,6 +92,9 @@ initial_variables() {
 
 		level.syn["powerups"][0] = ["nuke", "ammo", "insta_kill", "double_points", "fire_sale", "trap"];
 		level.syn["powerups"][1] = ["Nuke", "Max Ammo", "Insta Kill", "Double Points", "Fire Sale", "Security"];
+		
+		level.pickup["insta_kill"]["func"] = ::insta_kill_pickup;
+		level.pickup["insta_kill"]["fx"] = "pickup_instakill";
 
 		// Attachments
 
@@ -660,6 +663,14 @@ player_damage_callback(inflictor, attacker, damage, flags, death_reason, weapon,
 	}
 
 	[[level.originalCallbackPlayerDamage]](inflictor, attacker, damage, flags, death_reason, weapon, point, direction, hit_location, time_offset);
+}
+
+insta_kill_pickup(var_0) {
+  showTeamSplashZombies("zombie_insta_kill");
+  var_0 playLocalSound("zmb_pickup_overdrive");
+  level thread maps\mp\gametypes\zombies::activateInstakill();
+  maps\mp\zombies\_zombies_audio_announcer::announcerPickupDialog("hyper_dmg", var_0);
+  level thread maps\mp\gametypes\zombies::removePickup(self);
 }
 
 load_weapons(weapon_category) {
