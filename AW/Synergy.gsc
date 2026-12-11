@@ -49,7 +49,6 @@ initial_variables() {
 	self.y_offset = 140;
 	self.previous_y_offset = 140;
 
-	self.point_increment = 100;
 	self.map_name = get_map_name();
 	self.color_theme = "rainbow";
 	self.menu_color_red = 0;
@@ -61,8 +60,11 @@ initial_variables() {
 	self.previous_scrolling_offset = 0;
 	self.previous_option = undefined;
 
-	if(!isDefined(level.arrays_defined)) {
+	self.point_increment = 100;
+	self.round_increment = 1;
+	self.outline_zombies = undefined;
 
+	if(!isDefined(level.arrays_defined)) {
 		// Visions
 
 		level.syn["visions"][0] = ["", "mp_comeback", "mp_comeback_osp", "mp_comeback_drone", "mp_comeback_warbird", "coup_sunblind", "mp_recovery", "mp_zombie_lab_infected", "mp_zombie_lab_infected_crazy"];
@@ -92,7 +94,7 @@ initial_variables() {
 
 		level.syn["powerups"][0] = ["nuke", "ammo", "insta_kill", "double_points", "fire_sale", "trap"];
 		level.syn["powerups"][1] = ["Nuke", "Max Ammo", "Insta Kill", "Double Points", "Fire Sale", "Security"];
-		
+
 		level.pickup["insta_kill"]["func"] = ::insta_kill_pickup;
 		level.pickup["insta_kill"]["fx"] = "pickup_instakill";
 
@@ -103,8 +105,8 @@ initial_variables() {
 
 		// Camos
 
-		level.syn["camos"][0] = ["camo23", "camo07", "camo14", "camo03", "camo02", "camo04", "camo05", "camo06", "camo25", "camo08", "camo12", "camo10", "camo11", "camo24", "camo18", "camo13", "camo09", "camo15", "camo17"];
-		level.syn["camos"][1] = ["Mk 2", "Mk 3", "Mk 4", "Mk 5", "Mk 6", "Mk 7", "Mk 8", "Mk 9", "Mk 10", "Mk 11", "Mk 12", "Mk 13", "Mk 14", "Mk 15", "Mk16", "Mk 17", "Mk 18", "Mk 19", "Mk 20"];
+		level.syn["camos"][0] = ["camo23", "camo07", "camo14", "camo03", "camo02", "camo04", "camo05", "camo06", "camo25", "camo08", "camo12", "camo10", "camo11", "camo24", "camo18", "camo13", "camo09", "camo15", "camo17", "camo16"];
+		level.syn["camos"][1] = ["Mk 2", "Mk 3", "Mk 4", "Mk 5", "Mk 6", "Mk 7", "Mk 8", "Mk 9", "Mk 10", "Mk 11", "Mk 12", "Mk 13", "Mk 14", "Mk 15", "Mk16", "Mk 17", "Mk 18", "Mk 19", "Mk 20", "Mk 25"];
 
 		level.arrays_defined = true;
 	}
@@ -665,11 +667,11 @@ player_damage_callback(inflictor, attacker, damage, flags, death_reason, weapon,
 	[[level.originalCallbackPlayerDamage]](inflictor, attacker, damage, flags, death_reason, weapon, point, direction, hit_location, time_offset);
 }
 
-insta_kill_pickup(var_0) {
+insta_kill_pickup(player) {
   showTeamSplashZombies("zombie_insta_kill");
-  var_0 playLocalSound("zmb_pickup_overdrive");
+  player playLocalSound("zmb_pickup_overdrive");
   level thread maps\mp\gametypes\zombies::activateInstakill();
-  maps\mp\zombies\_zombies_audio_announcer::announcerPickupDialog("hyper_dmg", var_0);
+  maps\mp\zombies\_zombies_audio_announcer::announcerPickupDialog("hyper_dmg", player);
   level thread maps\mp\gametypes\zombies::removePickup(self);
 }
 
@@ -848,7 +850,7 @@ get_title_width(title) {
 	return title_width;
 }
 
-add_menu(title) {
+set_title(title) {
 	self.menu["title"] set_text(title);
 
 	title_width = get_title_width(title);
@@ -1096,28 +1098,34 @@ menu_option() {
 	menu = self.current_menu;
 	switch(menu) {
 	  case "Synergy":
-	    self add_menu(menu);
+	    self set_title(menu);
 
 	    self add_option("Basic Options", undefined, ::new_menu, "Basic Options");
 	    self add_option("Fun Options", undefined, ::new_menu, "Fun Options");
 	    self add_option("Weapon Options", undefined, ::new_menu, "Weapon Options");
+	    self add_option("Zombie Options", undefined, ::new_menu, "Zombie Options");
+	    self add_option("Map Options", undefined, ::new_menu, "Map Options");
 	    self add_option("Powerup Options", undefined, ::new_menu, "Powerup Options");
 	    self add_option("Menu Options", undefined, ::new_menu, "Menu Options");
 	    self add_option("All Players", undefined, ::new_menu, "All Players");
 
 	    break;
 	  case "Basic Options":
-	    self add_menu(menu);
+	    self set_title(menu);
 
 	    self add_toggle("    God Mode", "Makes you Invincible", ::god_mode, self.god_mode);
 	    self add_toggle("    Frag No Clip", "Fly through the Map using (^3[{+frag}]^7)", ::frag_no_clip, self.frag_no_clip);
 	    self add_toggle("    Infinite Ammo", "Gives you Infinite Ammo and Infinite Grenades", ::infinite_ammo, self.infinite_ammo);
 
-	    self add_increment("Set Points", undefined, ::set_points, 500, 0, 65500, 500);
+			self add_increment("Set Point Increment", undefined, ::set_point_increment, 100, 100, 10000, 100);
+
+			self add_increment("Set Points", undefined, ::set_points, 500, 0, 65500, self.point_increment);
+			self add_increment("Add Points", undefined, ::add_points, 500, 500, 65500, self.point_increment);
+			self add_increment("Take Points", undefined, ::take_points, 500, 500, 65500, self.point_increment);
 
 	    break;
 	  case "Fun Options":
-	    self add_menu(menu);
+	    self set_title(menu);
 
 	    self add_toggle("    Fullbright", "Removes all Shadows and Lighting", ::fullbright, self.fullbright);
 	    self add_toggle("    Third Person", undefined, ::third_person, self.third_person);
@@ -1130,7 +1138,7 @@ menu_option() {
 
 	    break;
 	  case "Weapon Options":
-	    self add_menu(menu);
+	    self set_title(menu);
 
 	    self add_option("Give Weapons", undefined, ::new_menu, "Give Weapons");
 
@@ -1146,7 +1154,7 @@ menu_option() {
 
 	    break;
 	  case "Powerup Options":
-	    self add_menu(menu);
+	    self set_title(menu);
 
 	    self add_toggle("    Shoot Powerups", undefined, ::shoot_powerups, self.shoot_powerups);
 
@@ -1155,8 +1163,36 @@ menu_option() {
 	    }
 
 	    break;
+	  case "Zombie Options":
+	    self set_title(menu);
+
+			self add_toggle("    No Target", "Zombies won't Target You", ::no_target, self.no_target);
+	    
+			self add_array("Set Round Increment", undefined, ::set_round_increment, [1, 10, 20, 30, 40, 50]);
+			self add_increment("Set Round", undefined, ::set_round, 1, 1, 255, self.round_increment);
+	    
+	    self add_option("Kill All Zombies", undefined, ::kill_all_zombies);
+	    self add_option("Teleport Zombies to Me", undefined, ::teleport_zombies);
+	    
+	    self add_toggle("    One Shot Zombies", undefined, ::one_shot_zombies, level.one_shot_zombies);
+	    self add_toggle("    Freeze Zombies", undefined, ::freeze_zombies, level.freeze_zombies);
+	    self add_toggle("    Disable Zombie Spawns", undefined, ::disable_spawns, level.disable_spawns);
+
+			self add_increment("Set Round Health Cap", "Cap Zombies Health to Specified Round", ::set_zombie_health_cap, 1, 1, 255, 1);
+			self add_option("Reset Zombie Health Cap", "Set Health Cap back to Normal", ::reset_zombie_health_cap);
+	    
+	    self add_array("Zombie Outline Color", undefined, ::set_outline_color, ["None", "Red", "Green", "Aqua", "Orange", "Yellow", "Blue"], true);
+
+	    break;
+		case "Map Options":
+			self set_title(menu);
+
+			self add_option("Open Doors", undefined, ::open_doors);
+			self add_option("Turn Power On", undefined, ::power_on);
+
+			break;
 	  case "Menu Options":
-	    self add_menu(menu);
+	    self set_title(menu);
 
 	    self add_increment("Move Menu X", "Move the Menu around Horizontally", ::modify_menu_position, 0, -600, 20, 10, "x");
 	    self add_increment("Move Menu Y", "Move the Menu around Vertically", ::modify_menu_position, 0, -100, 30, 10, "y");
@@ -1172,7 +1208,7 @@ menu_option() {
 
 	    break;
 	  case "All Players":
-	    self add_menu(menu);
+	    self set_title(menu);
 
 	    foreach(player in level.players) {
 	      self add_option(player.name, undefined, ::new_menu, "Player Option");
@@ -1180,7 +1216,7 @@ menu_option() {
 
 	    break;
 	  case "Player Option":
-	    self add_menu(menu);
+	    self set_title(menu);
 
 	    target = undefined;
 	    foreach(player in level.players) {
@@ -1205,7 +1241,7 @@ menu_option() {
 	  case "Give Weapons":
 	    self.y_offset = self.previous_y_offset;
 
-	    self add_menu(menu);
+	    self set_title(menu);
 
 	    self add_option("Normal Weapons", undefined, ::new_menu, "Normal Weapons");
 	    self add_option("Equipment", undefined, ::new_menu, "Equipment");
@@ -1217,7 +1253,7 @@ menu_option() {
 
 	    break;
 	  case "Visions":
-	    self add_menu(menu);
+	    self set_title(menu);
 
 	    for(i = 0; i < level.syn["visions"][0].size; i++) {
 	      self add_option(level.syn["visions"][1][i], undefined, ::set_vision, level.syn["visions"][0][i]);
@@ -1230,7 +1266,7 @@ menu_option() {
 	      self.y_offset = 70;
 	    }
 
-	    self add_menu(menu);
+	    self set_title(menu);
 
 	    load_weapons("assault_rifles");
 
@@ -1248,7 +1284,7 @@ menu_option() {
 
 	    break;
 	  case "Equipment":
-	    self add_menu(menu);
+	    self set_title(menu);
 
 	    load_weapons("equipment");
 
@@ -1259,7 +1295,7 @@ menu_option() {
 
 	    break;
 	  case "Extras":
-	    self add_menu(menu);
+	    self set_title(menu);
 
 	    self add_option("CEL-3 Cauterizer", undefined, ::give_weapon, "iw5_fusionzm_mp");
 
@@ -1277,10 +1313,6 @@ menu_option() {
 	      self add_option("Blunderbuss", undefined, ::give_weapon, "iw5_dlcgun4zm_mp");
 	      self add_option("Mech Minigun (Blocks View)", undefined, ::give_weapon, "iw5_exominigunzm_mp");
 	      self add_option("Mech Rocket (Blocks View)", undefined, ::give_weapon, "playermech_rocket_zm_mp");
-	    }
-
-	    if(self.map_name != "infection") {
-	      self add_option("iw5_microwavezm_mp", undefined, ::give_weapon, "iw5_microwavezm_mp"); // Maybe?
 	    }
 
 	    break;
@@ -1391,10 +1423,22 @@ infinite_ammo_loop() {
 	}
 }
 
+set_point_increment(value) {
+	self.point_increment = value;
+}
+
 set_points(value) {
 	self.moneyCurrent = value;
 	self.score = value;
 	maps\mp\_utility::setPersStat("score", value);
+}
+
+add_points(value) {
+	set_points(self.moneyCurrent + value);
+}
+
+take_points(value) {
+	set_points(self.moneyCurrent - value);
 }
 
 // Fun Options
@@ -1452,16 +1496,16 @@ player_option(menu, player) {
 
 	switch (menu) {
 	  case "Player Option":
-	    self add_menu(clean_name(player get_name()));
+	    self set_title(clean_name(player get_name()));
 	    break;
 	  case "Error":
-	    self add_menu();
+	    self set_title();
 	    self add_option("Oops, Something Went Wrong!", "Condition: Undefined");
 	    break;
 	  default:
 	    error = true;
 	    if(error) {
-	      self add_menu("Critical Error");
+	      self set_title("Critical Error");
 	      self add_option("Oops, Something Went Wrong!", "Condition: Menu Index");
 	    }
 	    break;
@@ -1518,6 +1562,37 @@ commit_suicide(target) {
 
 kick_player(target) {
 	kick(target getEntityNumber());
+}
+
+// Map Options
+
+open_doors() {
+	foreach(door in level.zombieDoors) {
+		if(!isDefined(door.open) || !door.open) {
+			door.open = 1;
+			door notify("open");
+		}
+	}
+}
+
+power_on() {
+	foreach(power_switch in common_scripts\utility::getStructArray("power_switch", "targetname")) {
+		//power_switch thread maps\mp\zombies\_power::power_switch_run();
+
+		power_switch.trigger setHintString("");
+    power_switch notify("on");
+    common_scripts\utility::flag_set(power_switch.script_flag);
+
+    foreach(ent in power_switch.showEnts) {
+      ent show();
+    }
+
+    foreach(ent in power_switch.hideEnts) {
+      ent hide();
+    }
+
+		wait 0.1;
+	}
 }
 
 // Powerup Options
@@ -1750,14 +1825,36 @@ no_target() {
 	}
 }
 
+set_round_increment(value) {
+	self.round_increment = value;
+}
+
 set_round(value) {
-	level.wave_num = value;
+	level thread kill_remaining_zombies();
+
+	level waittill("zombie_wave_ended");
+
+	level.stop_killing = true;
+
+	level.currentRoundNumber = (value - 1);
+	level.waveCounter = (value - 1);
+}
+
+kill_remaining_zombies() {
+	level.stop_killing = false;
+
+	while(!level.stop_killing) {
+		foreach(zombie in get_zombies()) {
+			zombie suicide();
+		}
+
+		wait 0.1;
+	}
 }
 
 get_zombies() {
 	return maps\mp\zombies\_util::getEnemyAgents();
 }
-
 
 kill_all_zombies() {
 	foreach(zombie in get_zombies()) {
@@ -1772,9 +1869,9 @@ teleport_zombies() {
 }
 
 one_shot_zombies() {
-	if(!isDefined(self.one_shot_zombies)) {
+	if(!isDefined(level.one_shot_zombies)) {
 		self iPrintlnBold("One Shot Zombies [^2ON^7]");
-	  self.one_shot_zombies = true;
+	  level.one_shot_zombies = true;
 	  zombies = get_zombies();
 
 		while(!isDefined(zombies[0])) {
@@ -1783,7 +1880,7 @@ one_shot_zombies() {
 
 		level.prev_health = zombies[0].maxHealth;
 
-	  while(isDefined(self.one_shot_zombies)) {
+	  while(isDefined(level.one_shot_zombies)) {
 	    foreach(zombie in get_zombies()) {
 	      zombie.maxHealth = 1;
 	      zombie.health = zombie.maxHealth;
@@ -1792,7 +1889,7 @@ one_shot_zombies() {
 	  }
 	} else {
 		self iPrintlnBold("One Shot Zombies [^1OFF^7]");
-	  self.one_shot_zombies = undefined;
+	  level.one_shot_zombies = undefined;
 	  foreach(zombie in get_zombies()) {
 	    zombie.maxHealth = level.prev_health;
 	    zombie.health = level.prev_health;
@@ -1801,10 +1898,10 @@ one_shot_zombies() {
 }
 
 freeze_zombies() {
-	if(!isDefined(self.freeze_zombies)) {
+	if(!isDefined(level.freeze_zombies)) {
 		self iPrintlnBold("Freeze Zombies [^2ON^7]");
-	  self.freeze_zombies = true;
-	  while(isDefined(self.freeze_zombies)) {
+	  level.freeze_zombies = true;
+	  while(isDefined(level.freeze_zombies)) {
 	    foreach(zombie in get_zombies()) {
 	      zombie freezeControls(true);
 	    }
@@ -1812,9 +1909,127 @@ freeze_zombies() {
 	  }
 	} else {
 		self iPrintlnBold("Freeze Zombies [^1OFF^7]");
-	  self.freeze_zombies = undefined;
+	  level.freeze_zombies = undefined;
 	  foreach(zombie in get_zombies()) {
 	    zombie freezeControls(false);
 	  }
+	}
+}
+
+disable_spawns() {
+	level.disable_spawns = !return_toggle(level.disable_spawns);
+	if(level.disable_spawns) {
+		self iPrintlnBold("Disable Spawns [^2ON^7]");
+		maps\mp\zombies\_util::pauseZombieSpawning(1);
+	} else {
+		self iPrintlnBold("Disable Spawns [^1OFF^7]");
+		maps\mp\zombies\_util::pauseZombieSpawning(0);
+	}
+}
+
+calculate_health(round_number) {
+	zombie_class = maps\mp\zombies\_util::agentClassGet("zombie_generic");
+
+  health = 0;
+  base_health = 150;
+
+  if(round_number == 1) {
+    health = base_health;
+  } else if(round_number <= 9) {
+    health = base_health + (round_number - 1) * 100;
+  } else {
+    increased_health = 950;
+    round_multiplier = round_number - 9;
+    health = increased_health * pow(1.1, round_multiplier);
+  }
+
+  health = int(health * zombie_class.health_scale);
+
+  if(maps\mp\zombies\_util::isZombiesHardMode()) {
+    health = int(health * 1.75);
+  }
+
+  return health;
+}
+
+reset_zombie_health_cap() {
+	self notify("stop_zombie_health_cap");
+	wait 0.5;
+	level.zombie_health = calculate_health(level.waveCounter);
+	foreach(zombie in get_zombies()) {
+		if(zombie.agent_type == "zombie_generic") {
+			zombie.maxHealth = level.zombie_health;
+			zombie.health = level.zombie_health;
+		}
+	}
+}
+
+set_zombie_health_cap(round) {
+	self iPrintlnBold("Set Round " + round + " Health Cap");
+	self notify("stop_zombie_health_cap");
+	wait 0.5;
+	self thread zombie_health_cap_loop(round, calculate_health(round));
+}
+
+zombie_health_cap_loop(round, health_cap) {
+	self endon("stop_zombie_health_cap");
+	level endon("game_ended");
+
+	for(;;) {
+		if(round < level.waveCounter) {
+			foreach(zombie in get_zombies()) {
+				if(zombie.agent_type == "zombie_generic") {
+					if(zombie.maxHealth > health_cap) {
+						zombie.maxHealth = health_cap;
+					}
+					if(zombie.health > health_cap) {
+						zombie.health = health_cap;
+					}
+				}
+			}
+		}
+		wait 1;
+	}
+}
+
+set_outline_color(color) {
+	if(color == "Red") {
+		self.outline_color = 0;
+	} else if(color == "Green") {
+		self.outline_color = 1;
+	} else if(color == "Aqua") {
+		self.outline_color = 2;
+	} else if(color == "Orange") {
+		self.outline_color = 3;
+	} else if(color == "Yellow") {
+		self.outline_color = 4;
+	} else if(color == "Blue") {
+		self.outline_color = 5;
+	}
+
+	if(!isDefined(self.outline_zombies) && color != "None") {
+		self iPrintlnBold("Zombie Outline [^2ON^7]");
+		self.outline_zombies = true;
+		outline_zombies_loop();
+	} else if(color == "None") {
+		self iPrintlnBold("Zombie Outline [^1OFF^7]");
+		self notify("stop_outline_zombies");
+		self.outline_zombies = undefined;
+		wait 0.3;
+		foreach(zombie in get_zombies()) {
+			zombie hudOutlineDisableForClient(self);
+		}
+	}
+}
+
+outline_zombies_loop() {
+	self endon("stop_outline_zombies");
+	self endon("game_ended");
+
+	for(;;) {
+		foreach(zombie in get_zombies()) {
+			zombie hudOutlineEnableForClient(self, self.outline_color, 1);
+		}
+		wait 0.2;
 	}
 }
