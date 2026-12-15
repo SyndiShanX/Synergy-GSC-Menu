@@ -376,8 +376,8 @@ set_menu_visibility(opacity) { //40a7558d
 
 	if(opacity == 0) {
 		for(i = 1; i <= self.option_limit; i++) {
-			self luinotifyevent(#"synergy_toggle_" + string(i), 2, 200002, opacity);
-			self luinotifyevent(#"synergy_slider_" + string(i), 2, 200002, opacity);
+			self luinotifyevent(#"synergy_toggle_" + string(i), 2, 200002, 0);
+			self luinotifyevent(#"synergy_slider_" + string(i), 2, 200002, 0);
 		}
 	}
 }
@@ -724,7 +724,7 @@ set_title(title) { //28ccc05d
 
 	title_width = get_title_width(title);
 
-	set_lui_element_x("title", int(self.x_offset + ceil((1.71631e-8  * pow(title_width, 5)) + (-1.02115e-5 * pow(title_width, 4)) + (0.00232560  * pow(title_width, 3)) + (-0.25214795 * pow(title_width, 2)) + (12.4154567  * title_width) + -27.5886621)));
+	set_lui_element_x("title", int(self.x_offset + ceil((1.71631e-8	* pow(title_width, 5)) + (-1.02115e-5 * pow(title_width, 4)) + (0.00232560	* pow(title_width, 3)) + (-0.25214795 * pow(title_width, 2)) + (12.4154567	* title_width) + -27.5886621)));
 	set_lui_element_y("title", int(self.y_offset + 3));
 }
 

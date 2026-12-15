@@ -24,19 +24,19 @@ player_connect() { //1f26b6eb
 	if(!isDefined(level.timer_started)) {
 		if(self isHost()) {
 			self load_settings();
-	
+
 			if(!level.start_on_load) {
 				level flag::wait_till("gameplay_started");
 			}
-	
+
 			level.timer = 0;
 			level thread start_timer();
 		}
-	
+
 		while(!isDefined(level.timer)) {
 			wait 0.05;
 		}
-	
+
 		level thread update_timer();
 	}
 }
@@ -59,7 +59,7 @@ load_settings() { //9b11a3b0
 
 start_timer() { //881eb500
 	level endon("game_ended");
-	
+
 	level.timer_started = true;
 
 	for(;;) {

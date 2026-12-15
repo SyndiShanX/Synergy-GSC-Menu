@@ -10,7 +10,7 @@ init() { //9284135d
 	level waittill("show_narrative_dotn");
 
 	function_a5777754(0, "narrative_room");
-  function_a5777754(1, "narrative_room");
-  function_a5777754(2, "narrative_room");
-  function_a5777754(3, "narrative_room");
+	function_a5777754(1, "narrative_room");
+	function_a5777754(2, "narrative_room");
+	function_a5777754(3, "narrative_room");
 }

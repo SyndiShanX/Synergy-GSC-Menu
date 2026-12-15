@@ -46,6 +46,7 @@ global_initial_variables() { //13b6cd07
 	level.point_increment = 250;
 	level.kill_increment = 5;
 	level.classic_points = false;
+	level.classic_points_started = false;
 
 	level.progression_method = "points";
 
@@ -138,9 +139,9 @@ global_initial_variables() { //13b6cd07
 	level.ray_gun_3_charged = zm_weapons::get_base_weapon(getWeapon("ww_random_ray_gun3_charged"));
 
 	level.death_of_orion = zm_weapons::get_base_weapon(getweapon(#"ww_crossbow_t8"));
-  level.death_of_orion_upgraded = zm_weapons::get_base_weapon(getweapon(#"ww_crossbow_t8_upgraded"));
-  level.death_of_orion_charged = zm_weapons::get_base_weapon(getweapon(#"ww_crossbow_charged_t8"));
-  level.death_of_orion_charged_upgraded = zm_weapons::get_base_weapon(getweapon(#"ww_crossbow_charged_t8_upgraded"));
+	level.death_of_orion_upgraded = zm_weapons::get_base_weapon(getweapon(#"ww_crossbow_t8_upgraded"));
+	level.death_of_orion_charged = zm_weapons::get_base_weapon(getweapon(#"ww_crossbow_charged_t8"));
+	level.death_of_orion_charged_upgraded = zm_weapons::get_base_weapon(getweapon(#"ww_crossbow_charged_t8_upgraded"));
 }
 
 initial_variables() { //ec264b2e
@@ -180,7 +181,7 @@ initialize_menu() { //15544841
 			self thread menu_call();
 			self thread menu_open();
 
-			wait 8;
+			wait 10;
 
 			self synergy::open_menu();
 		}
@@ -549,7 +550,7 @@ track_progress() { //20cdaa9f
 
 check_weapon(params) { //279297cc
 	attacker = params.eattacker;
-  weapon = params.weapon;
+	weapon = params.weapon;
 
 	if(isPlayer(attacker)) {
 		damage_weapon = zm_weapons::get_base_weapon(weapon);
@@ -967,14 +968,14 @@ give_silver_bullets() { //ebf3625f
 	self.silver_bullets = true;
 
 	if(zm_utility::function_aa45670f(self.current_weapon, 0)) {
-    var_ff915b1d = self zm_weapons::ammo_give(self.current_weapon);
-  } else {
-    var_ff915b1d = self zm_utility::function_28ee38f4(self.current_weapon, 0, 1);
-  }
+		var_ff915b1d = self zm_weapons::ammo_give(self.current_weapon);
+	} else {
+		var_ff915b1d = self zm_utility::function_28ee38f4(self.current_weapon, 0, 1);
+	}
 
-  if(isDefined(var_ff915b1d) && var_ff915b1d) {
-    self notify(#"silver_bullets_given");
-  }
+	if(isDefined(var_ff915b1d) && var_ff915b1d) {
+		self notify(#"silver_bullets_given");
+	}
 }
 
 give_perkaholic() { //85f85c7e
@@ -1061,15 +1062,15 @@ set_zombie_speed(speed) { //5f4e093d
 }
 
 update_zombie_speed_restore() { //5f3fb350
-  if(level.round_number < 5) {
-    level.run_cycle = "walk";
-  } else {
-    if(level.round_number < 10) {
-      level.run_cycle = "run";
-    } else {
-      level.run_cycle = "sprint";
-    }
-  }
+	if(level.round_number < 5) {
+		level.run_cycle = "walk";
+	} else {
+		if(level.round_number < 10) {
+			level.run_cycle = "run";
+		} else {
+			level.run_cycle = "sprint";
+		}
+	}
 
 	foreach(zombie in get_zombies()) {
 		zombie.syn_set_speed = undefined;
@@ -1101,11 +1102,15 @@ set_classic_points() { //9da0e702
 classic_points() { // Enhancement Mod - 904b2477
 	level endon(#"end_game", #"game_ended");
 
-	while(true) {
-		level.a_func_score_events[#"damage_points"] = &damage_points;
-		level.a_func_score_events[#"death"] = &death_points;
+	if(!level.classic_points_started) {
+		level.classic_points_started = true;
 
-		wait 1.5;
+		while(true) {
+			level.a_func_score_events[#"damage_points"] = &damage_points;
+			level.a_func_score_events[#"death"] = &death_points;
+
+			wait 1.5;
+		}
 	}
 }
 
@@ -1128,9 +1133,9 @@ death_points(event, mod, hit_location, zombie_team, damage_weapon) { // Enhancem
 }
 
 is_hero_weapon(weapon) { //f53fe5fc
-  if(!isDefined(weapon) || !isDefined(level.var_d5f9c1d2) || !isDefined(level.var_d5f9c1d2["hero_weapon"])) {
-    return false;
-  }
+	if(!isDefined(weapon) || !isDefined(level.var_d5f9c1d2) || !isDefined(level.var_d5f9c1d2["hero_weapon"])) {
+		return false;
+	}
 
-  return isDefined(level.var_d5f9c1d2["hero_weapon"][weapon]);
+	return isDefined(level.var_d5f9c1d2["hero_weapon"][weapon]);
 }

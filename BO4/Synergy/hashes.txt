@@ -162,3 +162,4 @@
 0xFB500CD3, input_manager
 0xFE39A316, shoot_powerups
 0xFEC2E2AD, open_menu
+0x2F6852DA, load_bo3_weapons
