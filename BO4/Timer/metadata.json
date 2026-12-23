@@ -1,7 +1,7 @@
 {
     "name": "Timer",
-    "version": "2.5",
     "author": "SyndiShanX",
+    "description": "Simple Timer Mod for Zombies",
     "data": [
         {
             "type": "scriptparsetree",

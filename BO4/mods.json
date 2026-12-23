@@ -9,7 +9,7 @@
 			"author": "SyndiShanX",
 			"icon": "mod_manager_synergy",
 			"desc": "Mod Menu made for Zombies and Multiplayer.",
-			"link": "https://syndishanx.github.io/Synergy-GSC-Menu/BO4/Synergy.zip"
+			"link": "https://syndishanx.github.io/Synergy-GSC-Menu/BO4/Synergy_2.37.zip"
 		},
 		{
 			"folder": "Gun_Game",
@@ -18,16 +18,15 @@
 			"author": "SyndiShanX",
 			"icon": "ui_menu_ftue_zm_tutorial_mode",
 			"desc": "Gun Game Mod for Zombies.",
-			"link": "https://syndishanx.github.io/Synergy-GSC-Menu/BO4/Gun_Game.zip"
+			"link": "https://syndishanx.github.io/Synergy-GSC-Menu/BO4/Gun_Game_2.4.zip"
 		},
 		{
-			"folder": "Timer",
 			"title": "Timer",
 			"modes": [ "zm" ],
 			"author": "SyndiShanX",
-			"icon": "",
+			"icon": "ui_menu_ftue_zm_tutorial_mode",
 			"desc": "Simple Timer Mod for Zombies.",
-			"link": "https://syndishanx.github.io/Synergy-GSC-Menu/BO4/Timer.zip"
+			"link": "https://syndishanx.github.io/Synergy-GSC-Menu/BO4/Timer_2.5.zip"
 		}
 	]
 }
