@@ -1221,7 +1221,7 @@ menu_option() {
 			self add_option("Powerup Options", undefined, ::new_menu, "Powerup Options");
 			self add_option("Menu Options", undefined, ::new_menu, "Menu Options");
 			self add_option("Account Options", undefined, ::new_menu, "Account Options");
-			self add_option(self.syn["maps"][self.map_name] + " Options", undefined, ::new_menu, self.syn["maps"][self.map_name]);
+			self add_option("Map Options", undefined, ::new_menu, self.syn["maps"][self.map_name]);
 			self add_option("Teleport Options", undefined, ::new_menu, "Teleport Options");
 			self add_option("All Players", undefined, ::new_menu, "All Players");
 
@@ -1506,7 +1506,7 @@ menu_option() {
 
 			break;
 		case "Zombies in Spaceland":
-			self set_title(menu);
+			self set_title("Map Options");
 
 			self add_increment("Give Tickets", undefined, ::give_tickets, 50, 50, 950, 50);
 			self add_option("Turn on Power & Open Doors", undefined, scripts\cp\zombies\direct_boss_fight::open_sesame);
@@ -1519,7 +1519,7 @@ menu_option() {
 
 			break;
 		case "Rave in the Redwoods":
-			self set_title(menu);
+			self set_title("Map Options");
 
 			self add_option("Turn on Power & Open Doors", undefined, scripts\cp\zombies\direct_boss_fight::open_sesame);
 			self add_toggle("Rave Mode", undefined, ::enable_rave_mode, self.enable_rave_mode);
@@ -1527,21 +1527,21 @@ menu_option() {
 
 			break;
 		case "Shaolin Shuffle":
-			self set_title(menu);
+			self set_title("Map Options");
 
 			self add_option("Turn on Power & Open Doors", undefined, scripts\cp\zombies\direct_boss_fight::open_sesame);
 			self add_toggle("Unlimited Chi", undefined, ::unlimited_chi, self.unlimited_chi);
 
 			break;
 		case "Attack of the Radioactive Thing":
-			self set_title(menu);
+			self set_title("Map Options");
 
 			self add_option("Open Doors", undefined, scripts\cp\zombies\direct_boss_fight::open_sesame);
 			self add_toggle("Full Color", undefined, ::attack_toggle_full_color, self.full_color);
 
 			break;
 		case "The Beast from Beyond":
-			self set_title(menu);
+			self set_title("Map Options");
 
 			self add_option("Turn on Power & Open Doors", undefined, ::beast_open_sesame);
 			self add_option("Complete Venom-X Quest", undefined, ::complete_venom_x);
